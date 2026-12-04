@@ -3,7 +3,7 @@ import { type LevelDefinition } from "../../src/domain";
 import { levels } from "../../src/levels";
 import { installFrames } from "./frames";
 import { connectPad, dropPad, installPads, setPad, tapPad } from "./pads";
-import { boot, chooseWithKeyboard, run, tap } from "./game";
+import { boot, chooseWithKeyboard, pressKey, run, tap } from "./game";
 import { expectCrewPause, expectInterruption } from "./actions";
 import { expectHands, expectWorkerAt } from "./workers";
 
@@ -21,24 +21,12 @@ async function keyboardStart(page: Page) {
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
 }
 
-async function reachOuterBase(
-  page: Page,
-  level: LevelDefinition,
-  id: number,
-  fromRight: boolean,
-) {
+function outerBase(level: LevelDefinition, side: "left" | "right") {
   const bases = level.slots
     .filter((s) => s.floorY === level.ground.y && s.supportId === null)
     .map((s) => s.x);
-  const x = fromRight ? Math.max(...bases) : Math.min(...bases);
-  // Allow the browser to observe a runner anywhere in the outer brick's width.
-  const y = level.ground.y;
-  await expectWorkerAt(
-    page,
-    id,
-    { x: fromRight ? x - 8 : x, y },
-    { x: fromRight ? x : x + 8, y },
-  );
+  const x = side === "right" ? Math.max(...bases) : Math.min(...bases);
+  return { x, y: level.ground.y };
 }
 
 test("zmiana dźwięku i klawisza, odświeżenie oraz odrzucony pełny ekran", async ({
@@ -124,7 +112,8 @@ test("dwie osoby budują z klawiatury, wznawiają ten sam mur i zaczynają nową
   await page.keyboard.down("ArrowLeft");
   await page.keyboard.down("ArrowUp");
   await page.keyboard.down("KeyA");
-  await reachOuterBase(page, levels[0], 2, true);
+  const base = outerBase(level, "right");
+  await expectWorkerAt(page, 2, { x: base.x - 8, y: base.y }, base);
   await page.keyboard.up("KeyA");
   await page.keyboard.press("KeyF");
   await expectHands(page, 2, false);
@@ -298,16 +287,12 @@ test("pauza pozwala przestawić klawisz i przełączyć grę solo podczas tej sa
   await expectWorkerAt(page, 1, { x: target.x, y: level.ground.y });
   await expect(progress).toHaveText("1 / " + level.blueprint.length);
 
-  const press = async (key: string) => {
-    await page.keyboard.press(key);
-    await page.evaluate(() => window.testFrames(2));
-  };
-  await press("Enter");
+  await pressKey(page, "Enter");
   await expect(progress).toHaveText("1 / " + level.blueprint.length);
-  await press("KeyJ");
+  await pressKey(page, "KeyJ");
   await expect(progress).toHaveText("0 / " + level.blueprint.length);
   await expectHands(page, 1, true);
-  await press("KeyJ");
+  await pressKey(page, "KeyJ");
   await expect(progress).toHaveText("1 / " + level.blueprint.length);
 
   await tap(page, 0, 9);
@@ -389,7 +374,10 @@ test("pad przechodzi przez ustawienia, anuluje zmianę klawisza i obsługuje obi
 test("Enter od razu wybiera planszę, a powrót z listy zachowuje dotychczasową", async ({
   page,
 }) => {
-  await home(page);
+  await installFrames(page);
+  await page.goto("./");
+  await boot(page);
+  const level = levels[1];
   await chooseWithKeyboard(page, "play");
   await expect(button(page, "start")).toBeFocused();
   await chooseWithKeyboard(page, "levels");
@@ -398,14 +386,14 @@ test("Enter od razu wybiera planszę, a powrót z listy zachowuje dotychczasową
     (row) => getComputedStyle(row).borderColor,
   );
   await expect(button(page, "level-0").locator("svg")).toHaveCount(0);
-  await page.keyboard.press("ArrowDown");
+  await pressKey(page, "ArrowDown");
   await expect(button(page, "level-1")).toBeFocused();
   await expect(button(page, "level-0")).toHaveCSS("border-color", idleBorder);
   await expect(button(page, "level-1")).not.toHaveCSS(
     "border-color",
     idleBorder,
   );
-  await page.keyboard.press("Enter");
+  await pressKey(page, "Enter");
   await expect(stage(page)).toHaveAttribute("data-screen", "join");
   await expect(button(page, "start")).toBeFocused();
   await expect(stage(page)).toContainText("Kościół katolicki");
@@ -413,11 +401,11 @@ test("Enter od razu wybiera planszę, a powrót z listy zachowuje dotychczasową
   for (const cancelWithButton of [false, true]) {
     await chooseWithKeyboard(page, "levels");
     await expect(button(page, "level-1")).toBeFocused();
-    await page.keyboard.press("ArrowDown");
+    await pressKey(page, "ArrowDown");
     await expect(button(page, "level-2")).toBeFocused();
     await expect(button(page, "level-1")).toHaveCSS("border-color", idleBorder);
     if (cancelWithButton) await chooseWithKeyboard(page, "back");
-    else await page.keyboard.press("Escape");
+    else await pressKey(page, "Escape");
     await expect(stage(page)).toHaveAttribute("data-screen", "join");
     await expect(button(page, "levels")).toBeFocused();
     await expect(stage(page)).toContainText("Kościół katolicki");
@@ -426,24 +414,28 @@ test("Enter od razu wybiera planszę, a powrót z listy zachowuje dotychczasową
   await chooseWithKeyboard(page, "start");
   await expect(page.locator("#hud")).toContainText("Kościół katolicki");
   await expect(page.locator("#progress")).toHaveText(
-    "0 / " + levels[1].blueprint.length,
+    "0 / " + level.blueprint.length,
   );
-  await page.keyboard.press("Enter");
+  await pressKey(page, "Enter");
   await expectHands(page, 1, true);
+  const base = outerBase(level, "left");
+  const framesToBase = (base.x - level.spawns[0].x) / 2;
+  // Hold a real key for the trip and stop the frame clock at the brick.
   await page.keyboard.down("ArrowRight");
-  await reachOuterBase(page, levels[1], 1, false);
+  await page.evaluate((count) => window.testFrames(count), framesToBase);
   await page.keyboard.up("ArrowRight");
-  await page.keyboard.press("Enter");
+  await expectWorkerAt(page, 1, base);
+  await pressKey(page, "Enter");
   await expect(page.locator("#progress")).toHaveText(
-    "1 / " + levels[1].blueprint.length,
+    "1 / " + level.blueprint.length,
   );
-  await page.keyboard.press("Escape");
+  await pressKey(page, "Escape");
   await expectCrewPause(page);
   await chooseWithKeyboard(page, "interrupt");
   await expectInterruption(page);
-  await page.keyboard.press("ArrowLeft");
+  await pressKey(page, "ArrowLeft");
   await expect(button(page, "exit")).toBeFocused();
-  await page.keyboard.press("Enter");
+  await pressKey(page, "Enter");
   await expect(stage(page)).toHaveAttribute("data-screen", "home");
   await chooseWithKeyboard(page, "play");
   await chooseWithKeyboard(page, "levels");
@@ -451,7 +443,7 @@ test("Enter od razu wybiera planszę, a powrót z listy zachowuje dotychczasową
   await chooseWithKeyboard(page, "start");
   await expect(page.locator("#hud")).toContainText("Kościół katolicki");
   await expect(page.locator("#progress")).toHaveText(
-    "0 / " + levels[1].blueprint.length,
+    "0 / " + level.blueprint.length,
   );
   await expectHands(page, 1, false);
 });

@@ -5,6 +5,17 @@ import "./pads";
 
 export const stage = (page: Page) => page.locator("#stage");
 
+export async function pressKey(page: Page, key: string) {
+  await page.keyboard.press(key);
+  await page.evaluate(async () => {
+    if (window.testFrames) window.testFrames(2);
+    else
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+  });
+}
+
 export async function chooseWithKeyboard(page: Page, id: string) {
   const items = page.locator("#interface button[data-id]");
   const selected = page.locator(`#interface [data-id="${id}"]`);
@@ -17,23 +28,14 @@ export async function chooseWithKeyboard(page: Page, id: string) {
     }),
     id,
   );
-  const press = async (key: string) => {
-    await page.keyboard.press(key);
-    await page.evaluate(async () => {
-      if (window.testFrames) window.testFrames(2);
-      else
-        await new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        );
-    });
-  };
   const forward = (target - current + total) % total;
   const backward = (current - target + total) % total;
   const next = current === -1 || forward <= backward;
   const steps = next ? forward : backward;
-  for (let n = 0; n < steps; n++) await press(next ? "ArrowDown" : "ArrowUp");
+  for (let n = 0; n < steps; n++)
+    await pressKey(page, next ? "ArrowDown" : "ArrowUp");
   await expect(selected).toBeFocused();
-  await press("Enter");
+  await pressKey(page, "Enter");
 }
 export async function boot(page: Page) {
   // Resource decoding happens on the real browser event loop.

@@ -3,6 +3,7 @@
 ## Wybór planszy
 
 - Enter lub A wybiera podświetloną planszę od razu. Ekran ekipy pokazuje nową nazwę, a lista plansz wskazuje tylko bieżący fokus.
+- Test wyboru planszy na klawiaturze sprawdza pozycję budowniczego po określonej liczbie klatek symulacji, dzięki czemu wynik nie zależy od tempa renderowania w CI.
 
 ## Język gry i układ instrukcji
 
