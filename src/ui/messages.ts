@@ -135,9 +135,9 @@ const en = {
         <p><strong>Move the ladder.</strong> Stand by its wheels with empty hands, hold Action and move sideways. Use up and down to climb.</p>`,
     hazardsCopy: `<dl class="manual-hazards">
         <div><dt>Dog</dt><dd>Pushes the ladder. Hold the handle to stop its wheels.</dd></div>
-        <div><dt>Thief</dt><dd>Whistles, then tries to steal a ground-floor brick. Go down to scare him off.</dd></div>
+        <div><dt>Thief</dt><dd>Whistles, then tries to steal a ground-floor brick. Walk toward him on the ground to scare him off.</dd></div>
         <div><dt>Pallet</dt><dd>Its shadow marks where it will drop. Step out from under the load.</dd></div>
-        <div><dt>Lightning</dt><dd>Get off the roof when you hear thunder. Pallets and lightning knock you down and make you drop your brick.</dd></div>
+        <div><dt>Lightning</dt><dd>Get off the roof when you hear thunder. A pallet or lightning makes you drop your brick and stuns you for 3 seconds. So does a fall from a pushed ladder.</dd></div>
       </dl>`,
   },
 };
@@ -276,9 +276,9 @@ const pl: typeof en = {
         <p><strong>Przesuń drabinę.</strong> Stań z pustymi rękami przy kołach, przytrzymaj akcję i rusz w bok. Góra i dół pozwalają się wspinać.</p>`,
     hazardsCopy: `<dl class="manual-hazards">
         <div><dt>Pies</dt><dd>Przesuwa drabinę. Przytrzymaj uchwyt, aby zatrzymać koła.</dd></div>
-        <div><dt>Złodziej</dt><dd>Po gwizdnięciu próbuje zabrać cegłę z parteru. Zejdź na grunt, żeby go spłoszyć.</dd></div>
+        <div><dt>Złodziej</dt><dd>Po gwizdnięciu próbuje zabrać cegłę z parteru. Idź po ziemi w jego stronę, żeby go spłoszyć.</dd></div>
         <div><dt>Paleta</dt><dd>Cień pokazuje miejsce upadku. Zejdź spod ładunku.</dd></div>
-        <div><dt>Piorun</dt><dd>Po grzmocie zejdź z dachu. Paleta i błysk strącają budowniczego, który upuszcza cegłę.</dd></div>
+        <div><dt>Piorun</dt><dd>Po grzmocie zejdź z dachu. Paleta i błysk wytrącają cegłę i ogłuszają na 3 sekundy. Upadek z przesuniętej drabiny także.</dd></div>
       </dl>`,
   },
 };

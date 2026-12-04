@@ -1,3 +1,4 @@
+import { stunned } from "./health";
 import { onFloor } from "./movement";
 import { BRICK_WIDTH } from "./dimensions";
 import type {
@@ -28,7 +29,7 @@ export function ladderOccupied(
   return state.players.some((p, i) => {
     if (
       !p.active ||
-      p.forcedFall ||
+      stunned(p) ||
       Math.abs(p.x - x) > 4 ||
       p.y < top ||
       p.y > bottom
@@ -53,6 +54,7 @@ export function handlePress(
     prior = state.holdTicks[i];
   const atHandle =
     p.active &&
+    !stunned(p) &&
     !p.carrying &&
     p.y === level.ground.y &&
     Math.abs(state.ladder.x - p.x) <= GRIP_REACH;

@@ -251,6 +251,7 @@ export class SiteAnimation {
       const climbing = !!last && pl.y !== last.y && state.ladder.x === pl.x;
       const y = pl.y - Math.max(0, evacuationTicks - 18) * 0.65;
       const boarding = Math.max(0, evacuationTicks - 18) / 12;
+      const x = pl.x + (center - pl.x) * boarding;
       const gripping = state.ladder.heldBy === pl.id;
       const facing =
         gripping && pl.x !== state.ladder.x
@@ -264,7 +265,7 @@ export class SiteAnimation {
         p.globalAlpha = 0.35;
       worker(
         p,
-        pl.x + (center - pl.x) * boarding,
+        x,
         y,
         appearances[pl.id - 1],
         facing,
@@ -275,6 +276,18 @@ export class SiteAnimation {
         gripping,
       );
       p.restore();
+      if (pl.stunTicks > 0) {
+        // Two stars circle the head of a dazed builder.
+        for (const phase of [0, Math.PI]) {
+          const angle = ticks / 8 + phase;
+          star(
+            p,
+            Math.round(x + Math.cos(angle) * 5),
+            Math.round(y - 21 + Math.sin(angle) * 2),
+            phase ? ink.peach : ink.yellow,
+          );
+        }
+      }
     }
     paintDog(p, level, state.dog);
     // The reticle stays above a builder standing directly in front of the target.

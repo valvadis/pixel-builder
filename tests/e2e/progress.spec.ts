@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import type { CrewSize } from "../../src/domain";
 import { levels } from "../../src/levels";
 import { planLevel } from "../helpers/campaign";

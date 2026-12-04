@@ -1,4 +1,4 @@
-import { BRICK_WIDTH } from "./dimensions";
+import { BRICK_WIDTH, WORLD_WIDTH } from "./dimensions";
 import type {
   HazardEvent,
   HazardState,
@@ -9,9 +9,16 @@ import type {
 } from "./hazard-types";
 import type { BuildSlot, LevelDefinition } from "./types";
 
+export interface Chaser {
+  readonly x: number;
+  readonly direction: -1 | 1;
+}
+
 const PRANK_RUN = 60;
 const PRANK_WARNING = 96;
 const PRANK_REST = 1500;
+/** The thief only notices builders walking at him from within a third of the screen. */
+export const THIEF_SIGHT = WORLD_WIDTH / 3;
 export const PALLET_WARNING = 75;
 export const PALLET_LIFT = 30;
 const PALLET_REST = 1030;
@@ -74,7 +81,7 @@ function advancePrankster(
   prank: PranksterState,
   level: LevelDefinition,
   filled: readonly string[],
-  groundOccupied: boolean,
+  chasers: readonly Chaser[],
   events: HazardEvent[],
 ): PranksterState {
   const leave: PranksterState = {
@@ -82,9 +89,18 @@ function advancePrankster(
     phase: "leaving",
     remaining: PRANK_RUN,
   };
-  if (groundOccupied && !prank.escape) {
+  if (chasers.length && !prank.escape) {
     const pose = pranksterPose(level, prank);
-    if (pose && pose.x >= level.ground.left && pose.x <= level.ground.right) {
+    if (
+      pose &&
+      pose.x >= level.ground.left &&
+      pose.x <= level.ground.right &&
+      chasers.some(
+        ({ x, direction }) =>
+          Math.abs(pose.x - x) <= THIEF_SIGHT &&
+          (pose.x === x || Math.sign(pose.x - x) === direction),
+      )
+    ) {
       const distance = Math.abs(pose.x - entranceX(level, prank.direction));
       const ticks = Math.max(10, Math.ceil(distance / 6));
       return { ...leave, remaining: ticks, escape: { x: pose.x, ticks } };
@@ -217,14 +233,14 @@ export function advanceHazards(
   level: LevelDefinition,
   ladderX: number,
   filled: readonly string[] = [],
-  groundOccupied = false,
+  chasers: readonly Chaser[] = [],
 ) {
   const events: HazardEvent[] = [];
   const prankster = advancePrankster(
     hazards.prankster,
     level,
     filled,
-    groundOccupied,
+    chasers,
     events,
   );
   const pallet = advancePallet(hazards.pallet, level, ladderX, filled, events);

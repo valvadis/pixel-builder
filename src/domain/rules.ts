@@ -1,4 +1,5 @@
-import { hitAt, knockDown } from "./health";
+import { hitAt, knockDown, stun, stunned } from "./health";
+import { BRICK_WIDTH } from "./dimensions";
 import { move, onFloor, worldX } from "./movement";
 import { handlePress, handleLadder, ladderOccupied, parkedX } from "./ladder";
 import {
@@ -23,6 +24,20 @@ import type {
 export const REACH = 16;
 export const FLIGHT_TICKS = 60;
 export const PLAN_PREVIEW_TICKS = 360;
+/** Builders standing right beside the helipad still board the helicopter. */
+export const BOARDING_MARGIN = BRICK_WIDTH;
+
+export function atHelipad(
+  player: PlayerState,
+  level: LevelDefinition,
+): boolean {
+  const zone = level.evacuation;
+  return (
+    player.y === zone.y &&
+    player.x >= zone.left - BOARDING_MARGIN &&
+    player.x <= zone.right + BOARDING_MARGIN
+  );
+}
 
 export function planStation(level: LevelDefinition): Point {
   return {
@@ -80,7 +95,7 @@ function nearestOnDeck(
   level: LevelDefinition,
   eligible: (slot: BuildSlot) => boolean,
 ): BuildSlot | undefined {
-  if (!player.active || player.forcedFall || !onFloor(player, level))
+  if (!player.active || stunned(player) || !onFloor(player, level))
     return undefined;
   const point = chest(player);
   let nearest: BuildSlot | undefined;
@@ -131,6 +146,23 @@ export function nearestRecoverable(
   );
 }
 
+/** Builders walking along the ground, with the direction of their step. */
+function chasers(
+  before: readonly PlayerState[],
+  after: readonly PlayerState[],
+  level: LevelDefinition,
+) {
+  return after.flatMap((p, i) =>
+    p.active &&
+    !stunned(p) &&
+    p.y === level.ground.y &&
+    before[i].y === level.ground.y &&
+    p.x !== before[i].x
+      ? [{ x: p.x, direction: Math.sign(p.x - before[i].x) as -1 | 1 }]
+      : [],
+  );
+}
+
 export function playTick(
   state: GameState,
   commands: Commands,
@@ -174,7 +206,7 @@ export function playTick(
         level,
         shoveX,
         state.filled,
-        players.some((player) => player.active && player.y === level.ground.y),
+        chasers(state.players, players, level),
       );
   let hazards = visitors.hazards;
   const impact = visitors.events.some((e) => e.type === "pallet-down");
@@ -184,7 +216,7 @@ export function playTick(
       after = players[i];
     const cause = hitAt(after, level, hazards, impact);
     if (cause) {
-      players[i] = knockDown(after);
+      players[i] = cause === "pallet" ? stun(after) : knockDown(after);
       hurt[i] = true;
       holdTicks[i] = 0;
       events.push({ type: "hurt", player: before.id, cause });
@@ -202,7 +234,8 @@ export function playTick(
     if (
       !presses[i].action ||
       !p.active ||
-      p.forcedFall ||
+      stunned(p) ||
+      stunned(state.players[i]) ||
       hurt[i] ||
       p.id === ladder.heldBy
     )
@@ -248,7 +281,7 @@ export function playTick(
     } else if (
       players[mate].active &&
       !hurt[mate] &&
-      !players[mate].forcedFall &&
+      !stunned(players[mate]) &&
       players[mate].id !== ladder.heldBy &&
       !players[mate].carrying &&
       distanceSquared(p, players[mate]) <= REACH ** 2
@@ -302,13 +335,8 @@ export function playTick(
       events.push(event);
     }
   }
-  const zone = level.evacuation;
   const boarding =
-    ready &&
-    players.every(
-      (p) =>
-        !p.active || (p.y === zone.y && p.x >= zone.left && p.x <= zone.right),
-    );
+    ready && players.every((p) => !p.active || atHelipad(p, level));
   if (boarding) events.push({ type: "evacuating" });
   return {
     state: {

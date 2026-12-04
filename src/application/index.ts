@@ -74,7 +74,7 @@ export class GameSession {
   }
   private load(index: number, phase: Phase, crew: CrewSize = 2) {
     this.clearFrame();
-    this.largestCrew = 1;
+    this.largestCrew = phase === "playing" ? crew : 1;
     this.snapshot = initial(this.campaign[index], index, phase, crew);
   }
   start(levelIndex = 0, crew: CrewSize = 2) {
@@ -104,6 +104,8 @@ export class GameSession {
     const state = this.state;
     const active = crew === 2;
     if (state.phase !== "paused" || state.players[1].active === active) return;
+    // Once the second builder joins, the mission counts as a two-player run.
+    if (active) this.largestCrew = 2;
     const [first] = state.players;
     const spawn = state.evacuationTicks ? first : this.level.spawns[1];
     this.snapshot = {
@@ -118,7 +120,6 @@ export class GameSession {
   tick(commands: Commands = NEUTRAL): GameEvent[] {
     if (this.state.phase !== "playing") return [];
     if (!this.state.evacuationTicks) {
-      if (this.state.players[1].active) this.largestCrew = 2;
       const result = playTick(this.state, commands, this.level);
       this.snapshot = result.state;
       return result.events;

@@ -1,5 +1,12 @@
 # Historia zmian
 
+## Ogłuszenie, złodziej i lądowisko
+
+- Paleta przygniata budowniczego w miejscu i ogłusza go na 3 sekundy zamiast strącać. Błysk nadal strąca z dachu, a upadek kończy się 3-sekundowym ogłuszeniem. Tak samo kończy się upadek z drabiny przesuniętej przez psa. Nad ogłuszoną postacią krążą gwiazdki.
+- Złodziej ucieka tylko przed budowniczym, który idzie po ziemi w jego stronę z odległości do 1/3 szerokości ekranu.
+- Śmigłowiec zabiera również budowniczych stojących tuż obok lądowiska.
+- Misja liczy się jako gra w parze, jeśli drugi gracz choć raz pojawił się w ekipie.
+
 ## Czasy solo i w parze
 
 - Lista plansz pokazuje dwa niezależne czasy w stałych kolumnach. Ikony wskazują tryb, a brak wyniku wyświetla 00:00. Zdobyte wcześniej medale nadal są widoczne.

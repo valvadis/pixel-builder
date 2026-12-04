@@ -11,6 +11,7 @@ import {
   PALLET_LIFT,
   PALLET_WARNING,
   pranksterPose,
+  THIEF_SIGHT,
   type BuildSlot,
   type LevelDefinition,
   type PalletState,
@@ -122,20 +123,24 @@ describe("złodziej cegieł", () => {
     expect(state.filled).toEqual([top.id, high.id]);
     expect(state.ladder).toEqual(initial.ladder);
     expect(state.hazards.prankster.phase).toBe("leaving");
+    // The builder steps toward the thief while laying the brick back.
+    const toward = Math.sign(
+      pranksterPose(level, state.hazards.prankster)!.x - bottom.x,
+    ) as -1 | 1;
     const repair = playTick(
       {
         ...state,
         players: [
           {
             ...state.players[0],
-            x: bottom.x,
+            x: bottom.x - 2 * toward,
             y: site.ground.y,
             carrying: true,
           },
           state.players[1],
         ],
       },
-      [{ ...IDLE, action: true }, IDLE],
+      [{ ...IDLE, action: true, x: toward }, IDLE],
       level,
     );
     expect(repair.events).toEqual([
@@ -155,7 +160,7 @@ describe("złodziej cegieł", () => {
     expect(pranksterPose(level, gone.hazards.prankster)).toBeNull();
   });
 
-  it("ucieka z miejsca, w którym zauważył gracza schodzącego na parter", () => {
+  it("ucieka tylko przed budowniczym idącym w jego stronę z odległości do 1/3 ekranu", () => {
     const [target, , other] = slots;
     const level = { ...site, blueprint: [target.id] };
     const session = new GameSession([level]);
@@ -165,7 +170,7 @@ describe("złodziej cegieł", () => {
       ...before,
       filled: [other.id],
       players: [
-        { ...before.players[0], x, y: site.ground.y - 2 },
+        { ...before.players[0], x, y: site.ground.y },
         before.players[1],
       ] as const,
       hazards: {
@@ -181,7 +186,30 @@ describe("złodziej cegieł", () => {
       },
     };
     const position = pranksterPose(level, warning.hazards.prankster);
-    const escaped = playTick(warning, [{ ...IDLE, y: 1 }, IDLE], level);
+    const theft = [{ type: "brick-theft", slot: other.id }];
+    const at = (px: number, y = site.ground.y) => ({
+      ...warning,
+      players: [
+        { ...warning.players[0], x: px, y },
+        warning.players[1],
+      ] as const,
+    });
+    const walk = (dx: -1 | 0 | 1, y: -1 | 0 | 1 = 0) =>
+      [{ ...IDLE, x: dx, y }, IDLE] as const;
+    expect(x).toBeLessThan(position!.x);
+    // Standing still, walking away or descending to the ground goes unnoticed.
+    expect(playTick(warning, NEUTRAL, level).events).toEqual(theft);
+    expect(playTick(at(x + 20), walk(-1), level).events).toEqual(theft);
+    expect(
+      playTick(at(x, site.ground.y - 2), walk(0, 1), level).events,
+    ).toEqual(theft);
+    // A builder approaching from further than a third of the screen is ignored.
+    const far = Math.ceil(position!.x + THIEF_SIGHT) + 4;
+    expect(playTick(at(far), walk(-1), level).events).toEqual(theft);
+    expect(
+      playTick(at(far - 6), walk(-1), level).state.hazards.prankster,
+    ).toMatchObject({ phase: "leaving", escape: { x: position?.x } });
+    const escaped = playTick(warning, walk(1), level);
     expect(escaped.events).toEqual([]);
     expect(escaped.state.filled).toEqual(warning.filled);
     expect(escaped.state.hazards.prankster).toMatchObject({

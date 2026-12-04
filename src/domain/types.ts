@@ -51,6 +51,8 @@ export interface PlayerState extends Point {
   readonly active: boolean;
   readonly invulnerableTicks: number;
   readonly forcedFall: boolean;
+  /** Ticks left before a dazed builder regains control. */
+  readonly stunTicks: number;
 }
 export type Phase = "menu" | "playing" | "paused" | "levelComplete";
 export interface BirdFlockState {

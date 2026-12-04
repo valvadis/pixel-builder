@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { BRICK_WIDTH } from "../../src/domain";
 import { levels } from "../../src/levels";
 import { installFrames } from "./frames";
@@ -66,6 +66,10 @@ test("dwie minuty prowadzą od dnia przez noc z powrotem do dnia, a pauza zatrzy
   await walk("ArrowLeft", distance);
   const masonry = await brick();
 
+  // Step toward the thief while he eyes the brick, then return to the rack.
+  await until(2640);
+  await walk("ArrowRight", 2);
+  await walk("ArrowLeft", 2);
   await until(2700);
   expect(await sky()).toEqual(day);
   await until(3150);

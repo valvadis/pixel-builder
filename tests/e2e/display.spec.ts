@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 import { chooseWithKeyboard } from "./game";
 import { levels } from "../../src/levels";
 import { expectHands, expectWorkerAt } from "./workers";

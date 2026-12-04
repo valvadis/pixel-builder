@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { levels } from "../../src/levels";
 import { levelName } from "../../src/ui/messages";
 import {
   BRICK_HEIGHT,
+  BOARDING_MARGIN,
   BRICK_WIDTH,
   PLAN_PREVIEW_TICKS,
   FLIGHT_TICKS,
@@ -375,11 +376,12 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
     await expect(crew).toHaveCount(2);
     const zone = level.evacuation;
     // At the two ends of the flight the helicopter is clear of the landing pad.
-    // The change on the pad itself records the workers leaving the roof.
+    // The change on and beside the pad records the workers leaving the roof.
+    const reach = BOARDING_MARGIN + BRICK_WIDTH / 2;
     const padRegion = {
-      x: zone.left - BRICK_WIDTH / 2,
+      x: zone.left - reach,
       y: zone.y - 18,
-      width: zone.right - zone.left + BRICK_WIDTH + 1,
+      width: zone.right - zone.left + 2 * reach + 1,
       height: 18,
     };
     const occupiedRoof = await readPixels(page, padRegion);

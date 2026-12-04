@@ -14,6 +14,7 @@ import {
   nearestRecoverable,
   move,
   playTick,
+  BOARDING_MARGIN,
 } from "../../src/domain";
 import type {
   BuildSlot,
@@ -341,21 +342,32 @@ describe("single-brick interaction", () => {
       { type: "ready" },
     ]);
   });
-  it("requires a finished structure and both builders inside the zone on its floor", () => {
+  it("requires a finished structure and both builders on or beside the helipad on its floor", () => {
     const s = session().state;
-    const pair = (x: number, y: number): GameState["players"] => [
-      player(140, 184),
+    const { left: zoneLeft, right: zoneRight } = level.evacuation;
+    const pair = (x: number, y: number, first = 140): GameState["players"] => [
+      player(first, 184),
       { ...player(x, y), id: 2 },
     ];
     const run = (p: GameState["players"], filled: readonly string[]) =>
       playTick({ ...s, players: p, filled }, NEUTRAL, level);
+    const beyond = zoneRight + BOARDING_MARGIN + 2;
     expect(run(pair(160, 184), []).state.evacuationTicks).toBe(0);
-    expect(run(pair(162, 184), ["one"]).state.evacuationTicks).toBe(0);
-    expect(run(pair(138, 184), ["one"]).state.evacuationTicks).toBe(0);
+    expect(run(pair(beyond, 184), ["one"]).state.evacuationTicks).toBe(0);
+    expect(
+      run(pair(160, 184, zoneLeft - BOARDING_MARGIN - 2), ["one"]).state
+        .evacuationTicks,
+    ).toBe(0);
     expect(run(pair(160, 208), ["one"]).state.evacuationTicks).toBe(0);
     expect(run(pair(160, 184), ["one"]).events).toEqual([
       { type: "evacuating" },
     ]);
+    // Standing right next to the pad is close enough for the helicopter.
+    expect(
+      run(pair(zoneRight + BOARDING_MARGIN, 184, zoneLeft - BOARDING_MARGIN), [
+        "one",
+      ]).events,
+    ).toEqual([{ type: "evacuating" }]);
   });
 });
 
@@ -549,27 +561,28 @@ describe("GameSession", () => {
     s.resume();
     s.tick();
     expect(s.state.evacuationTicks).toBe(2);
-    expect(s.timedCrew).toBe(1);
+    expect(s.timedCrew).toBe(2);
   });
-  it("liczy największą ekipę aktywną podczas pomiaru czasu budowy", () => {
+  it("zalicza grę w parze, jeśli drugi gracz choć raz pojawił się w misji", () => {
     const s = new GameSession([level]);
     s.start(0, 2);
     s.pause();
     s.setCrew(1);
     s.resume();
     s.tick();
+    expect(s.timedCrew).toBe(2);
+    s.menu();
+    s.start(0, 1);
+    s.tick();
     expect(s.timedCrew).toBe(1);
     s.pause();
     s.setCrew(2);
-    s.resume();
-    s.tick();
-    expect(s.timedCrew).toBe(2);
-    s.pause();
     s.setCrew(1);
     s.resume();
     s.tick();
     expect(s.timedCrew).toBe(2);
     s.menu();
+    expect(s.timedCrew).toBe(1);
     s.start(0, 1);
     s.tick();
     expect(s.timedCrew).toBe(1);

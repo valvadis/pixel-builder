@@ -1,0 +1,78 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`obraz gry > maluje błysk, migającą postać i pozostałe mundury 1`] = `
+{
+  "mint i violet": "5ee9d4bda496363f",
+  "red i blue": "e7e38a59d171eb2c",
+  "upadek bez błysku": "57755ed1741f2d3e",
+}
+`;
+
+exports[`obraz gry > maluje te same panoramy, place i mury 1`] = `
+{
+  "catholic-church nocą": "701f5065b60cbc36",
+  "catholic-church w dzień": "4d509037a4b5d304",
+  "catholic-church, gotowy mur z planem": "0b4e1d576a2bc963",
+  "catholic-church, wszystkie pola": "a1f3e6f38c51f171",
+  "city-hall nocą": "52f4bb22ef4d01ae",
+  "city-hall w dzień": "436a68141177e128",
+  "city-hall, gotowy mur z planem": "6e5ee7aa978d06aa",
+  "city-hall, wszystkie pola": "4143f65a1bfc713e",
+  "commercial-centre nocą": "50a948de77cbb3e9",
+  "commercial-centre w dzień": "4e9d00b815a12f2d",
+  "commercial-centre, gotowy mur z planem": "acb9cc9a654e7a7d",
+  "commercial-centre, wszystkie pola": "65311231b22cc82a",
+  "history-museum nocą": "41fbfaea41e63a76",
+  "history-museum w dzień": "38f4fa172f4a1cf9",
+  "history-museum, gotowy mur z planem": "b5ff683298222cf3",
+  "history-museum, wszystkie pola": "31f97c1db524b5f0",
+  "memorial-building nocą": "8ff6b2e9a55d23e0",
+  "memorial-building w dzień": "80698dfd9e2a77df",
+  "memorial-building, gotowy mur z planem": "abcdb3d2566ab57d",
+  "memorial-building, wszystkie pola": "007845f55d30e420",
+  "panorama finałowa": "c17ac05f10480a5b",
+  "panorama tytułowa": "052f6b3b1545c45d",
+}
+`;
+
+exports[`obraz gry > odtwarza budowę ratusza klatka po klatce 1`] = `
+{
+  "events": [
+    "build",
+    "complete",
+    "evacuating",
+    "ladder-shove",
+    "lightning",
+    "pallet-down",
+    "pallet-warning",
+    "pickup",
+    "prank-warning",
+    "ready",
+    "recover",
+    "storm-warning",
+  ],
+  "frames": 564,
+  "phases": {
+    "day": 254,
+    "night": 196,
+    "twilight": 114,
+  },
+  "reels": [
+    "8fb5d9df233e3694",
+    "8b253373af34c15c",
+    "32ab70d389e81e40",
+    "39f585a0d3853a65",
+    "a1c685c6c2720a7b",
+    "f6058b3172a2faee",
+    "b81e53f73a612f5d",
+    "e5bb21908835da79",
+    "22fb7dde2cc5f1d6",
+    "b5e16cd9fb565355",
+    "fdda2438dd8ca3a8",
+    "82159f104076e5af",
+    "72ade715c467de4b",
+    "a8b1418d361fb8c9",
+  ],
+  "ticks": 13054,
+}
+`;

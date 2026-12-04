@@ -8,6 +8,8 @@ import {
   LIGHTNING_FLASH,
   NEUTRAL,
   STORM_WARNING,
+  STUN_TICKS,
+  TICKS_PER_SECOND,
   playTick,
   spawnPlayer,
   type Commands,
@@ -54,7 +56,7 @@ function fallingPallet(state: GameState, floorY = ground - 16): GameState {
 }
 
 describe("powrót na dół i przeszkody", () => {
-  it("strąca budowniczego spod palety, zachowuje poziomą pozycję i uruchamia ochronę", () => {
+  it("ogłusza budowniczego pod paletą na 3 sekundy bez strącania i uruchamia ochronę", () => {
     const y = ground - 16;
     const left = level.slots[0].x - BRICK_WIDTH / 2;
     const first = worker(1, left, y, true);
@@ -71,23 +73,23 @@ describe("powrót na dół i przeszkody", () => {
       x: left,
       y,
       carrying: false,
-      forcedFall: true,
+      forcedFall: false,
+      stunTicks: STUN_TICKS,
       invulnerableTicks: INVULNERABLE_TICKS,
     });
+    expect(TICKS_PER_SECOND * 3).toBe(STUN_TICKS);
     expect(struck.state.players[1]).toEqual(second);
-    const entering = turn(struck.state, [IDLE, { ...IDLE, x: -1 }]);
-    expect(entering.events).toEqual([]);
-    expect(entering.state.players[0].invulnerableTicks).toBe(
-      INVULNERABLE_TICKS - 1,
-    );
-    expect(entering.state.players[0]).toMatchObject({ x: left, y: y + 3 });
-    let landing = entering.state;
-    for (let n = 0; n < 6; n++) landing = turn(landing).state;
-    expect(landing.players[0]).toMatchObject({
-      x: left,
-      y: ground,
-      forcedFall: false,
-    });
+    let dazed = struck.state;
+    for (let n = 0; n < STUN_TICKS; n++) {
+      const step = turn(dazed, [{ ...press, x: 1 }, IDLE]);
+      expect(step.events.filter((e) => "player" in e)).toEqual([]);
+      expect(step.state.players[0]).toMatchObject({ x: left, y });
+      dazed = step.state;
+    }
+    expect(dazed.players[0].stunTicks).toBe(0);
+    expect(
+      turn(dazed, [{ ...IDLE, x: 1 }, IDLE]).state.players[0],
+    ).toMatchObject({ x: left + 2, y });
     expect(
       turn(fallingPallet(start(worker(1, left, y - 16), second))).events,
     ).toEqual([{ type: "pallet-down" }]);
@@ -146,9 +148,10 @@ describe("powrót na dół i przeszkody", () => {
       y: ground,
       forcedFall: false,
     });
+    expect(state.players[1].stunTicks).toBeGreaterThan(0);
   });
 
-  it("zrzuca wspinacza po przesunięciu drabiny i pozwala mu wylądować z cegłą", () => {
+  it("zrzuca wspinacza po przesunięciu drabiny, ogłusza go po upadku i pozwala zachować cegłę", () => {
     const s = start(
       worker(1, rail.x, rail.top + 2, true),
       worker(2, rail.x, rail.top),
@@ -177,8 +180,20 @@ describe("powrót na dół i przeszkody", () => {
       y: ground,
       carrying: true,
       invulnerableTicks: 0,
+      stunTicks: STUN_TICKS,
     });
     expect(state.players[1].y).toBe(rail.top);
+    for (let n = 0; n < STUN_TICKS; n++) {
+      const dazed = turn(state, [{ ...right, action: true }, IDLE]);
+      expect(dazed.events.filter((e) => "player" in e)).toEqual([]);
+      expect(dazed.state.players[0]).toMatchObject({
+        x: rail.x,
+        y: ground,
+        carrying: true,
+      });
+      state = dazed.state;
+    }
+    expect(turn(state, [right, IDLE]).state.players[0].x).toBe(rail.x + 2);
   });
 
   it("wyłączone miejsce nie porusza się, nie przyjmuje cegły ani nie wstrzymuje odlotu", () => {

@@ -1,3 +1,4 @@
+import { STUN_TICKS } from "./health";
 import type {
   InputCommand,
   LevelDefinition,
@@ -26,12 +27,16 @@ export function move(
   if (!player.active) return player;
   if (player.forcedFall) {
     const y = Math.min(level.ground.y, player.y + 3);
+    const landed = y === level.ground.y;
     return {
       ...player,
       y,
-      forcedFall: y < level.ground.y,
+      forcedFall: !landed,
+      stunTicks: landed ? STUN_TICKS : 0,
     };
   }
+  if (player.stunTicks > 0)
+    return { ...player, stunTicks: player.stunTicks - 1 };
   const facing = input.x || player.facing;
   const { top, bottom } = level.ladder;
   const onRung =

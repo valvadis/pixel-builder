@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { levels } from "../../src/levels";
 import { planLevel } from "../helpers/campaign";
 import { installFrames } from "./frames";

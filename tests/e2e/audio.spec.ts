@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { installFrames } from "./frames";
 import { boot, chooseWithKeyboard, stage } from "./game";
 

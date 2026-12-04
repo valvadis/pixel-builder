@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { type LevelDefinition } from "../../src/domain";
 import { levels } from "../../src/levels";
 import { installFrames } from "./frames";

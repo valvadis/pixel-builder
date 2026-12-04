@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import {
   BRICK_WIDTH,
   IDLE,
   INVULNERABLE_TICKS,
+  STUN_TICKS,
   type Axis,
   type InputCommand,
 } from "../../src/domain";
@@ -190,7 +191,7 @@ test("pies przesuwa drabinę, choć drugi budowniczy stoi na ziemi", async ({
   await expectHands(page, 1, true);
 });
 
-test("złodziej cegieł podskakuje i ucieka po zejściu budowniczego", async ({
+test("złodziej cegieł podskakuje i ucieka przed budowniczym idącym w jego stronę", async ({
   page,
 }) => {
   const { step, walk, until, progress } = await site(page);
@@ -206,7 +207,12 @@ test("złodziej cegieł podskakuje i ucieka po zejściu budowniczego", async ({
   const purple = rgba(185, 144, 223);
   const capRow = (y: number) => coloredPixels(page, bottom, y, 80, 1, purple);
   expect(await capRow(ground - 15)).toBeGreaterThan(0);
+  // Reaching the ground alone goes unnoticed. Walking toward him scares him off.
   await step(8, {}, { y: 1 });
+  await expect(page.locator("#site-status")).toContainText(
+    "Złodziej czai się przy cegłach",
+  );
+  await step(1, {}, { x: 1 });
   await expect(page.locator("#site-status")).toContainText("Złodziej ucieka.");
   await step(4);
   expect(await capRow(ground - 18)).toBeGreaterThan(0);
@@ -266,7 +272,7 @@ test("złodziej wynosi cegłę spod drugiej, a budowniczy naprawia dziurę", asy
   expect(await pixel(top)).toEqual(upperBrick);
 });
 
-test("paleta zajmuje dwa pola i zwalnia je po podniesieniu, reszta placu działa", async ({
+test("paleta ogłusza budowniczego, zajmuje dwa pola i zwalnia je po podniesieniu, reszta placu działa", async ({
   page,
 }) => {
   const { step, walk, until, progress } = await site(page);
@@ -287,21 +293,21 @@ test("paleta zajmuje dwa pola i zwalnia je po podniesieniu, reszta placu działa
   const firstSite = level.slots.find(
     (s) => s.floorY === firstDeck && s.supportId === null,
   )!;
-  await walk(1, home, firstSite.x);
+  // Wait between the crate bands so the stunned builder leaves them visible.
+  const struckAt = firstSite.x + BRICK_WIDTH / 2;
+  await walk(1, home, struckAt);
   await until(siteStatus, /Paleta zaraz opadnie na piętrze 1/, 360);
 
   await until(siteStatus, /Paleta zajmuje dwa miejsca na piętrze 1/, 120, 1);
 
   await expectHands(page, 2, false);
   const cap = (y: number) =>
-    coloredPixels(page, firstSite.x - 3, y - 18, 7, 7, rgba(255, 163, 0));
-  await step(3);
-  expect(await cap(firstDeck + 9)).toBe(0);
-  await step(9);
-  expect(await cap(ground)).toBeGreaterThan(3);
-  await expectWorkerAt(page, 2, { x: firstSite.x, y: ground });
-  const supplyApproach = firstSite.x + 3 * BRICK_WIDTH;
-  await walk(1, firstSite.x, supplyApproach);
+    coloredPixels(page, struckAt - 3, y - 18, 7, 7, rgba(255, 163, 0));
+  // The stunned builder stays on the deck and ignores input for 3 seconds.
+  await step(12, {}, { x: 1 });
+  expect(await cap(firstDeck)).toBeGreaterThan(3);
+  await expectWorkerAt(page, 2, { x: struckAt, y: firstDeck });
+  const dazed = 12;
   // Locate the two painted steel straps after the hit.
   const stripes = await readPixels(page, {
     x: 0,
@@ -330,10 +336,15 @@ test("paleta zajmuje dwa pola i zwalnia je po podniesieniu, reszta placu działa
   await tap(page, 0, 0);
   await expectHands(page, 1, true);
   await progress(0);
+  await expectWorkerAt(page, 2, { x: struckAt, y: firstDeck });
   const spare = level.slots
     .filter((s) => s.floorY === ground && s.supportId === null)
     .at(-1)!;
-  await walk(1, supplyApproach, second.x);
+  await step(STUN_TICKS - dazed - (cells[1].x - home) / 2 - 2);
+  // Walk off the end of the deck to the supply rack below.
+  await walk(1, struckAt, second.x);
+  await step(4);
+  await expectWorkerAt(page, 2, { x: second.x, y: ground });
   await tap(page, 1, 0);
   await expectHands(page, 2, true);
   await walk(1, second.x, spare.x);
@@ -370,7 +381,7 @@ test("pies zostawia otwarte oba magazyny podczas wypadu po drabinę", async ({
   await expectWorkerAt(page, 2, second);
 });
 
-test("błysk ekranu strąca budowniczego z dachu, który spada i miga", async ({
+test("błysk ekranu strąca budowniczego z dachu, który spada, miga i jest ogłuszony", async ({
   page,
 }) => {
   const { step, walk, until } = await site(page);
@@ -407,6 +418,8 @@ test("błysk ekranu strąca budowniczego z dachu, który spada i miga", async ({
   await step(12);
   expect(await cap()).toBe(0);
   await step(INVULNERABLE_TICKS);
+  await expectWorkerAt(page, 1, { x: ladder, y: ground });
+  await step(30, { x: 1 });
   await expectWorkerAt(page, 1, { x: ladder, y: ground });
   await expectWorkerAt(page, 2, second);
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
