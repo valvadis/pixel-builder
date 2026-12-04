@@ -79,56 +79,60 @@ test("zmiana dźwięku i klawisza, odświeżenie oraz odrzucony pełny ekran", a
 test("dwie osoby budują z klawiatury, wznawiają ten sam mur i zaczynają nową budowę po wyjściu", async ({
   page,
 }) => {
-  await home(page);
+  // Real keys move both builders while the frame clock counts every step,
+  // so each position is checked at rest and never caught in passing.
+  await installFrames(page);
+  await page.goto("./");
+  await boot(page);
   await keyboardStart(page);
   await expect(page.locator("#hud")).toBeVisible();
   const canvas = page.locator("#world canvas");
   const level = levels[0];
   const [spawn1, spawn2] = level.spawns;
+  const frames = (count: number) =>
+    page.evaluate((n) => window.testFrames(n), count);
   await expectWorkerAt(page, 1, spawn1);
   await expectWorkerAt(page, 2, spawn2);
   const emptyBoard = await canvas.evaluate((element) =>
     (element as HTMLCanvasElement).toDataURL(),
   );
-  await page.keyboard.press("Enter");
+  await pressKey(page, "Enter");
   await expectHands(page, 1, true);
-  const boundary = level.ground.right;
   const y = level.ground.y;
+  const wall = { x: level.ground.right, y };
+  // P1 stops within passing reach, clear of P2 who is drawn on top of him.
+  const handover = { x: wall.x - 12, y };
   await page.keyboard.down("ArrowRight");
   await page.keyboard.down("KeyD");
-  await expectWorkerAt(page, 2, { x: boundary, y });
-  // Watch P1 enter passing range before P2 can obscure the blue cap.
-  await expectWorkerAt(
-    page,
-    1,
-    { x: boundary - 12, y },
-    { x: boundary - 6, y },
-  );
+  await frames((handover.x - spawn1.x) / 2);
   await page.keyboard.up("ArrowRight");
   await page.keyboard.up("KeyD");
-  await page.keyboard.press("Enter");
+  await expectWorkerAt(page, 2, wall);
+  await expectWorkerAt(page, 1, handover);
+  await pressKey(page, "Enter");
   await expectHands(page, 2, true);
   await expectHands(page, 1, false);
+  const base = outerBase(level, "right");
+  const rung = { x: level.ladder.x, y: y - 8 };
+  const framesToBase = (wall.x - base.x) / 2;
+  // With Up held, P1 grabs the ladder 4 px before its column, then climbs.
+  const framesToRung = (handover.x - rung.x - 4 + y - rung.y) / 2;
   await page.keyboard.down("ArrowLeft");
   await page.keyboard.down("ArrowUp");
   await page.keyboard.down("KeyA");
-  const base = outerBase(level, "right");
-  await expectWorkerAt(page, 2, { x: base.x - 8, y: base.y }, base);
+  await frames(framesToBase);
   await page.keyboard.up("KeyA");
+  await expectWorkerAt(page, 2, base);
+  // P2 lays the brick while P1 is still on his way to the ladder.
   await page.keyboard.press("KeyF");
+  await frames(framesToRung - framesToBase);
+  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.up("ArrowUp");
   await expectHands(page, 2, false);
   await expect(page.locator("#progress")).toHaveText(
     "1 / " + levels[0].blueprint.length,
   );
-  // P1 climbed while the second player approached the base from the right.
-  await expectWorkerAt(
-    page,
-    1,
-    { x: level.ground.left, y: level.evacuation.y },
-    { x: level.ground.right, y: level.ground.y - 8 },
-  );
-  await page.keyboard.up("ArrowLeft");
-  await page.keyboard.up("ArrowUp");
+  await expectWorkerAt(page, 1, rung);
   expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
   await expectCrewPause(page);
@@ -138,24 +142,24 @@ test("dwie osoby budują z klawiatury, wznawiają ten sam mur i zaczynają nową
   await expect(page.locator("#progress")).toHaveText(
     "1 / " + levels[0].blueprint.length,
   );
-  await page.keyboard.press("KeyF");
+  await pressKey(page, "KeyF");
   await expectHands(page, 2, true);
   await expect(page.locator("#progress")).toHaveText(
     "0 / " + levels[0].blueprint.length,
   );
-  await page.keyboard.press("KeyF");
+  await pressKey(page, "KeyF");
   await expectHands(page, 2, false);
   await expect(page.locator("#progress")).toHaveText(
     "1 / " + levels[0].blueprint.length,
   );
-  await page.keyboard.press("Escape");
+  await pressKey(page, "Escape");
   await expectCrewPause(page);
-  await page.keyboard.press("Escape");
+  await pressKey(page, "Escape");
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
   await expect(page.locator("#progress")).toHaveText(
     "1 / " + levels[0].blueprint.length,
   );
-  await page.keyboard.press("Escape");
+  await pressKey(page, "Escape");
   await expectCrewPause(page);
   await chooseWithKeyboard(page, "interrupt");
   await expectInterruption(page);
@@ -168,15 +172,13 @@ test("dwie osoby budują z klawiatury, wznawiają ten sam mur i zaczynają nową
     "0 / " + levels[0].blueprint.length,
   );
   // The cleared level must also be repainted from the original cached canvas.
-  await expect
-    .poll(() =>
-      canvas.evaluate(
-        (element, initial) =>
-          (element as HTMLCanvasElement).toDataURL() === initial,
-        emptyBoard,
-      ),
-    )
-    .toBe(true);
+  expect(
+    await canvas.evaluate(
+      (element, initial) =>
+        (element as HTMLCanvasElement).toDataURL() === initial,
+      emptyBoard,
+    ),
+  ).toBe(true);
 });
 
 test("pad i klawiatura grają razem; utrata pada wymaga nowego przypisania i wznowienia", async ({

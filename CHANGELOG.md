@@ -1,5 +1,9 @@
 # Historia zmian
 
+## Testy sterowania
+
+- Test wspólnej budowy z klawiatury przesuwa obie postacie prawdziwymi klawiszami o odliczoną liczbę klatek symulacji i sprawdza pozycje po zatrzymaniu. Wcześniej czekał w czasie rzeczywistym na postać mijającą kilkupikselowy zakres, co przy wolniejszych klatkach w CI kończyło się przekroczeniem czasu.
+
 ## Ogłuszenie, złodziej i lądowisko
 
 - Paleta przygniata budowniczego w miejscu i ogłusza go na 3 sekundy zamiast strącać. Błysk nadal strąca z dachu, a upadek kończy się 3-sekundowym ogłuszeniem. Tak samo kończy się upadek z drabiny przesuniętej przez psa. Nad ogłuszoną postacią krążą gwiazdki.
