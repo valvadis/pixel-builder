@@ -15,7 +15,7 @@ import type { FrameView } from "../scenes";
 import { APPEARANCES, BOARD } from "../config";
 import { screenHTML, type Screen } from "./screen";
 import { MANUAL_PAGE_COUNT } from "./manual";
-import { updateHud } from "./hud";
+import { createHud, type Hud } from "./hud";
 import { messages, type Messages } from "./messages";
 
 type PadNotice = "padUnavailable" | "padNonstandard";
@@ -40,6 +40,7 @@ export function createInterface(
   let lastToast = 0;
   let selectedLevelIndex = 0;
   let manualPage = 0;
+  let hud: Hud | undefined;
   function resize() {
     const portWidth = window.innerWidth,
       portHeight = window.innerHeight;
@@ -121,7 +122,8 @@ export function createInterface(
     )?.focus({
       preventScroll: true,
     });
-    if (screen === "play") updateHud(ui, session, text);
+    hud = screen === "play" ? createHud(ui) : undefined;
+    hud?.update(session, text);
   }
   function go(next: Screen, message = "", focus?: string) {
     screen = next;
@@ -328,7 +330,7 @@ export function createInterface(
             session.state.ticks,
           );
           go("result", "", "home");
-        } else updateHud(ui, session, messages[settings.language]);
+        } else hud?.update(session, messages[settings.language]);
       }
     } else if (!hub.capturing) {
       if (input.back) back();
