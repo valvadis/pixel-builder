@@ -17,7 +17,8 @@ import type {
   CrewSize,
 } from "../domain";
 
-const STEP_MS = 1000 / 60;
+export const TICKS_PER_SECOND = 60;
+const STEP_MS = 1000 / TICKS_PER_SECOND;
 function initial(
   level: LevelDefinition,
   levelIndex: number,

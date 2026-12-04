@@ -1,5 +1,6 @@
 import type { GameSession } from "../application";
-import { BRICK_HEIGHT, blockedWarehouse } from "../domain";
+import { BRICK_HEIGHT } from "../domain";
+import { formatDuration } from "./duration";
 
 export function updateHud(ui: HTMLElement, session: GameSession) {
   const state = session.state;
@@ -7,15 +8,9 @@ export function updateHud(ui: HTMLElement, session: GameSession) {
   const count = state.filled.length + " / " + session.level.blueprint.length;
   if (progress.textContent !== count) progress.textContent = count;
 
-  const notice = ui.querySelector<HTMLElement>("#dog-status")!;
-  const warehouse = state.dog.side === "left" ? "lewym" : "prawym";
-  const message =
-    state.dog.phase === "warning"
-      ? `Słychać szczekanie przy ${warehouse} magazynie.`
-      : blockedWarehouse(state.dog) !== undefined
-        ? `Pies blokuje wejście do ${state.dog.side === "left" ? "lewego" : "prawego"} magazynu.`
-        : "";
-  if (notice.textContent !== message) notice.textContent = message;
+  const clock = ui.querySelector<HTMLElement>("#build-clock")!;
+  const time = formatDuration(state.ticks);
+  if (clock.textContent !== time) clock.textContent = time;
 
   const site = ui.querySelector<HTMLElement>("#site-status")!;
   const { prankster, pallet } = state.hazards;

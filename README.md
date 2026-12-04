@@ -31,18 +31,18 @@ Dotknij przycisku akcji, żeby wziąć, położyć albo odzyskać cegłę. Przy 
 2. Pobierz cegłę z jednego z bocznych magazynów. Możesz murować na całej szerokości wybranego piętra. Każde mieści dwa rzędy. Dolny opiera się na podeście. Aby ułożyć górną cegłę, najpierw umieść dolną w tej samej kolumnie.
 3. Złoty celownik wskazuje miejsce montażu. Jedno naciśnięcie stawia cegłę w zasięgu 16 pikseli. Jeśli montaż jest poza zasięgiem, możesz tym samym przyciskiem podać ją partnerowi z wolnymi rękami lub odłożyć do magazynu.
 4. Każdą ułożoną cegłę możesz zdjąć pustymi rękami i przenieść. Wróć na jej piętro i naciśnij interakcję. Gdy w kolumnie leżą dwie cegły, zdejmij najpierw górną.
-5. Wszystkie cegły wyglądają jednakowo. Na HUD widać nazwę budowli i licznik **CEGŁY**. Pierwsza liczba podaje, ile cegieł stoi, a druga, ile przewiduje projekt. Porównaj mur z planem przy tablicy. Gdy położenie wszystkich cegieł się zgadza, wejdźcie na lądowisko oznaczone literą H.
+5. Wszystkie cegły wyglądają jednakowo. Na HUD widać nazwę budowli, czas i licznik **CEGŁY**. Pierwsza liczba podaje, ile cegieł stoi, a druga, ile przewiduje projekt. Porównaj mur z planem przy tablicy. Gdy położenie wszystkich cegieł się zgadza, wejdźcie na lądowisko oznaczone literą H.
 
-Po odlocie śmigłowca zobaczysz „Gratulacje!”, nazwę ukończonej budowli i jeden zielony **✓**. Potwierdź przez **Enter** lub **A** na padzie, aby wrócić do menu głównego. Wybierz **Graj**, aby ponownie otworzyć ekran ekipy i rozpocząć dowolną misję. Podłączone pady zachowują przypisania do graczy.
+Po odlocie śmigłowca zobaczysz medal, „Gratulacje!”, nazwę budowli i czas misji. Pomiar zatrzymuje się po wejściu ekipy na lądowisko i na czas pauzy. Potwierdź przez **Enter** lub **A** na padzie, aby wrócić do menu głównego. Wybierz **Graj**, aby ponownie otworzyć ekran ekipy i rozpocząć dowolną misję. Podłączone pady zachowują przypisania do graczy.
 
 ## Medale i przeszkody
 
-Za każdą ukończoną budowlę otrzymujesz jeden medal, który widać przy jej nazwie na ekranie wyboru poziomu. Stare srebrne i złote medale są zaliczane jako ukończenie. Gra zapisuje medale, ustawienia i ekipę w `localStorage`. **Przywróć ustawienia domyślne** przywraca domyślne opcje, a **Wyczyść medale** usuwa nagrody. Obie operacje wymagają potwierdzenia.
+Na liście plansz przy każdej ukończonej budowli widać medal i najlepszy czas w formacie minut i sekund. Najlepszy czas jest wspólny dla gry solo i w parze. Stare srebrne i złote medale zachowują zaliczenie planszy i zyskują czas po następnym ukończeniu. Gra zapisuje osiągnięcia, ustawienia i ekipę w `localStorage`. **Wyczyść medale** usuwa także najlepsze czasy. Przywrócenie ustawień domyślnych zachowuje oba osiągnięcia.
 
 - **Złodziej.** Gwizd zapowiada próbę kradzieży cegły z parteru. Ucieka podskakując, kiedy budowniczy znajdzie się na ziemi. Jeśli zdążył podnieść cegłę, ucieka z nią za ekran.
 - **Paleta.** Zejdź z miejsca oznaczonego cieniem, zanim opadnie ładunek. Trafiona postać spada pod miejscem uderzenia i miga. Po lądowaniu możesz od razu dalej budować.
 - **Piorun.** Gdy nadciąga burza, usłyszysz grzmot. Zejdź poziom niżej. Błysk na planszy strąca postacie z najwyższego podestu.
-- **Pies.** Szczeka przed wybiegnięciem. Gdy pilnuje magazynu, odpycha budowniczych w stronę środka placu. Cegłę pobierzesz lub zwrócisz w magazynie po drugiej stronie. Podczas osobnych wybiegów pies podbiega do drabiny i przesuwa ją o jedną kolumnę, nawet w obecności budowniczych na ziemi. Przytrzymanie uchwytu chroni koła. Upadek ze szczebli jest bezpieczny.
+- **Pies.** Wbiega zza krawędzi placu i przesuwa drabinę o jedną kolumnę, nawet w obecności budowniczych na ziemi. Przytrzymanie uchwytu chroni koła. Upadek ze szczebli jest bezpieczny, a oba magazyny są dostępne przez cały etap.
 
 Trafienie paletą lub piorunem odbiera niesioną cegłę. Przez 1,5 sekundy od trafienia postać miga i może bezpiecznie wrócić do pracy. Zbudowany mur zachowuje postęp.
 

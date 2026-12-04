@@ -1,15 +1,6 @@
 export * from "./types";
 export * from "./rules";
-export {
-  dogPose,
-  dogSpot,
-  blockedWarehouse,
-  DOG_SIT_TICKS,
-  DOG_LADDER_PUSH_TICKS,
-  DOG_WARNING_TICKS,
-  INITIAL_DOG,
-  type DogPose,
-} from "./dog";
+export { dogPose, INITIAL_DOG } from "./dog";
 export * from "./dimensions";
 export * from "./hazard-types";
 export * from "./hazards";

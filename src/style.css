@@ -161,19 +161,20 @@ h1 img {
   padding-right: calc(2 * var(--u));
   font-family: "Courier New", monospace;
 }
-.level-option[aria-pressed="true"]:not(:focus) {
-  border-color: var(--gold);
-}
-.level-option svg {
-  margin-left: auto;
+.level-option[aria-pressed="true"] {
+  border-color: #83ed92;
+  box-shadow: inset 0 0 0 calc(0.65 * var(--u)) #83ed92;
 }
 .level-medals {
   display: inline-flex;
-  gap: var(--u);
+  align-items: center;
+  gap: calc(3 * var(--u));
   margin-left: auto;
 }
-.level-medals + svg {
-  margin-left: 0;
+.best-time {
+  font-family: "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .medal {
   display: inline-flex;
@@ -196,8 +197,17 @@ h1 img {
   width: calc(30 * var(--u));
   height: calc(33 * var(--u));
 }
-.award strong {
-  font-size: calc(6.5 * var(--u));
+.award-copy {
+  display: grid;
+  gap: calc(2.5 * var(--u));
+  font:
+    900 calc(7 * var(--u)) / 1.15 "Courier New",
+    monospace;
+}
+.panel .award-copy h2 {
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
 }
 .level-picker strong {
   margin-left: auto;
@@ -244,7 +254,9 @@ h1 img {
   outline: calc(0.75 * var(--u)) solid var(--cream);
   outline-offset: calc(0.75 * var(--u));
 }
-.brick-count {
+.hud-metrics {
+  display: flex;
+  gap: calc(8 * var(--u));
   text-align: right;
 }
 kbd {

@@ -1,82 +1,34 @@
 import { BRICK_WIDTH } from "./dimensions";
-import type { DogState, LevelDefinition, Point } from "./types";
+import type { DogState, LevelDefinition } from "./types";
 
-export const DOG_SIT_TICKS = 210;
-export const DOG_WARNING_TICKS = 60;
-const TRAVEL_TICKS = 24;
-const DOOR_DISTANCE = 12;
-const BETWEEN_VISITS_TICKS = 1236;
-const LADDER_DELAY = 222;
-const LADDER_TRAVEL = 60;
-export const DOG_LADDER_PUSH_TICKS = 96;
+const TRAVEL_TICKS = 60;
+const PUSH_TICKS = 96;
+const REST_TICKS = 1278;
 export const INITIAL_DOG: DogState = {
   phase: "away",
   side: "left",
-  remaining: 360 - DOG_WARNING_TICKS,
+  remaining: 840,
 };
 
-export function blockedWarehouse(dog: DogState): 0 | 1 | undefined {
-  if (
-    dog.phase !== "approaching" &&
-    dog.phase !== "sitting" &&
-    dog.phase !== "leaving"
-  )
-    return;
-  return dog.side === "left" ? 0 : 1;
-}
-
-export function dogSpot(
-  level: LevelDefinition,
-  side: DogState["side"],
-): number {
-  return side === "left"
-    ? level.stores[0].x + DOOR_DISTANCE
-    : level.stores[1].x - DOOR_DISTANCE;
-}
-
-export function advanceDog(
-  dog: DogState,
-  level: LevelDefinition,
-  ladderX: number,
-): DogState {
+export function advanceDog(dog: DogState, ladderX: number): DogState {
   if (dog.remaining > 1) return { ...dog, remaining: dog.remaining - 1 };
   switch (dog.phase) {
     case "away":
       return {
         ...dog,
-        phase: "warning",
-        targetX: dogSpot(level, dog.side),
-        remaining: DOG_WARNING_TICKS,
-      };
-    case "warning":
-      return { ...dog, phase: "approaching", remaining: TRAVEL_TICKS };
-    case "approaching":
-      return { ...dog, phase: "sitting", remaining: DOG_SIT_TICKS };
-    case "sitting":
-      return { ...dog, phase: "leaving", remaining: TRAVEL_TICKS };
-    case "leaving":
-      return { phase: "resting", side: dog.side, remaining: LADDER_DELAY };
-    case "resting":
-      return {
-        ...dog,
         phase: "ladder-approach",
         targetX: ladderX,
-        remaining: LADDER_TRAVEL,
+        remaining: TRAVEL_TICKS,
       };
     case "ladder-approach":
-      return { ...dog, phase: "ladder-push", remaining: DOG_LADDER_PUSH_TICKS };
+      return { ...dog, phase: "ladder-push", remaining: PUSH_TICKS };
     case "ladder-push":
-      return { ...dog, phase: "ladder-return", remaining: LADDER_TRAVEL };
+      return { ...dog, phase: "ladder-return", remaining: TRAVEL_TICKS };
     case "ladder-return":
       return {
         phase: "away",
         side: dog.side === "left" ? "right" : "left",
-        remaining:
-          BETWEEN_VISITS_TICKS -
-          DOG_WARNING_TICKS -
-          LADDER_DELAY -
-          2 * LADDER_TRAVEL -
-          DOG_LADDER_PUSH_TICKS,
+        remaining: REST_TICKS,
       };
   }
 }
@@ -93,39 +45,24 @@ export function dogShove(
   return next >= minX && next <= maxX ? next : ladderX;
 }
 
-export interface DogPose extends Point {
-  readonly phase: Exclude<DogState["phase"], "away" | "resting">;
-  readonly facing: -1 | 1;
-}
-
-export function dogPose(level: LevelDefinition, dog: DogState): DogPose | null {
-  if (!("targetX" in dog)) return null;
-  const left = dog.side === "left";
-  const direction = left ? 1 : -1;
-  const door = level.stores[left ? 0 : 1].x;
-  let x = dog.targetX;
-  const fromLadder = dog.phase === "ladder-return";
-  if (
-    dog.phase === "ladder-approach" ||
-    dog.phase === "ladder-push" ||
-    fromLadder
-  )
-    x -= 12 * direction;
-  if (dog.phase === "ladder-push" && dog.remaining <= 12)
-    x += Math.round((12 - dog.remaining) / 4) * direction;
-  const travel =
-    dog.phase === "ladder-approach" || fromLadder
-      ? LADDER_TRAVEL
-      : TRAVEL_TICKS;
-  if (dog.phase === "warning") x = door;
-  if (dog.phase === "approaching" || dog.phase === "ladder-approach")
-    x = door + (x - door) * (1 - dog.remaining / travel);
-  const returning = dog.phase === "leaving" || fromLadder;
-  if (returning) x = door + (x - door) * (dog.remaining / travel);
+export function dogPose(level: LevelDefinition, dog: DogState) {
+  if (dog.phase === "away") return null;
+  const fromLeft = dog.side === "left";
+  const direction = fromLeft ? 1 : -1;
+  const outside = fromLeft ? level.ground.left - 20 : level.ground.right + 20;
+  const besideLadder = dog.targetX - 12 * direction;
+  const returning = dog.phase === "ladder-return";
+  const approach = 1 - dog.remaining / TRAVEL_TICKS;
+  const progress =
+    dog.phase === "ladder-push" ? 1 : returning ? 1 - approach : approach;
+  const lean =
+    dog.phase === "ladder-push" && dog.remaining <= 12
+      ? Math.round((12 - dog.remaining) / 4) * direction
+      : 0;
   return {
-    x: Math.round(x),
+    x: Math.round(outside + (besideLadder - outside) * progress + lean),
     y: level.ground.y,
     phase: dog.phase,
-    facing: returning ? (left ? -1 : 1) : direction,
+    facing: returning ? -direction : direction,
   };
 }

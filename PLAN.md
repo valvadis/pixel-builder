@@ -20,7 +20,7 @@ Podstawą odbioru jest SPEC.md v2.0 z uściśleniami zapisanymi na początku dok
 | Wejście                               | Dwa pady, klawiatura i tryb mieszany przeszły próby automatyczne                                                                                                         |
 | Pierwsza plansza oraz cztery następne | 228 pól zbudowanych przez sterowanie w obu przeglądarkach, każda ewakuacja wymagała obu osób                                                                             |
 | Oprawa i interfejs                    | Gotowe sceny, animacje, lokalne WAV, polski interfejs i kontekstowe podpowiedzi. Odświeżono grafikę w stylu Atari 2600, powiększono cegły do 16×8 i przygaszono panoramę |
-| Automatyczny odbiór                   | Pełne npm run check przeszło. Porównano 34 wzorce wizualne                                                                                                               |
+| Automatyczny odbiór                   | Pełne npm run check przeszło. Porównano 32 wzorce wizualne                                                                                                               |
 | Pakiet statyczny i instrukcja         | dist gotowy. Zweryfikowano katalog główny i podkatalog na serwerze lokalnym                                                                                              |
 | Odbiór właściciela                    | Pozostają próby klawiatury, dwóch fizycznych padów na TV i docelowego hostingu według TESTING.md                                                                         |
 
@@ -28,16 +28,16 @@ Podstawą odbioru jest SPEC.md v2.0 z uściśleniami zapisanymi na początku dok
 
 - Pięć map opisuje prostokątną strefę montażu i osobny obrys budowli. Każdy podest obsługuje dwa rzędy cegieł o wymiarach 16 × 8 pikseli.
 - Tablica PLAN przy lewym magazynie odsłania obrys na sześć sekund gry. Wszystkie zamontowane cegły wyglądają jednakowo i każdą można odzyskać pustymi rękami. Ewakuacja wymaga dokładnego odwzorowania budowli oraz obecności obu graczy na lądowisku.
-- HUD pokazuje wybrany poziom i liczbę cegieł na murze. Gra działa bez punktacji, zegara i rekordu. Przeglądarka zachowuje ustawienia sterowania, muzyki i efektów.
+- HUD pokazuje wybrany poziom i liczbę cegieł na murze. Zegar zapisuje czas od startu do wejścia na lądowisko. Gra działa bez punktacji i limitu czasu. Przeglądarka zachowuje ustawienia sterowania, muzyki i efektów.
 - Menu zawiera dwie pozycje, „Graj” i „Ustawienia”. Usunięto ekran instrukcji, hasło pod tytułem i podpis o kontrolerach.
-- Z ekranu ekipy można wybrać dowolną z pięciu niezależnych misji. Zielony ✓ zatwierdza wybór budowli, a czerwony × go anuluje.
+- Z ekranu ekipy można wybrać dowolną z pięciu niezależnych misji. Zielony ✓ zatwierdza wybór, a czerwony × go anuluje. Wybrany wiersz wyróżnia obramowanie. Medalowi towarzyszy najlepszy czas.
 - Test integracyjny wykonuje pomyłkę, odzyskanie cegły, pełną budowę i wspólną ewakuację na każdej z pięciu plansz. Bieżące wyniki testów automatycznych i status prób sprzętowych zawiera [TESTING.md](TESTING.md).
 
 ## Przerwanie gry i HUD
 
 Esc lub Start zatrzymuje symulację i otwiera ekran ekipy. Można wtedy zmienić wygląd, klawisze i udział drugiego gracza. Zielony ✓ wznawia misję. Czerwony × otwiera potwierdzenie wyjścia. Po pauzie automatycznej ekran ekipy pokazuje przyczynę zatrzymania.
 
-HUD podczas gry zawiera nazwę budowli i licznik zamontowanych cegieł.
+HUD podczas gry zawiera nazwę budowli, czas i licznik zamontowanych cegieł.
 
 ## Wysokie budowle
 
@@ -50,11 +50,11 @@ Wszystkie pięć projektów przeszło sprawdzenie grafu ruchu oraz próbę pełn
 
 ## Zakończenie misji
 
-Po wejściu wszystkich aktywnych budowniczych na czynne lądowisko rozpoczyna się odlot śmigłowca. Pełną animację zamyka ekran „Gratulacje!” z nazwą budowli i jednym zielonym ✓. Potwierdzenie przez Enter lub A na padzie prowadzi do menu „Graj” i „Ustawienia”. Ten sam przebieg dotyczy każdej z pięciu misji. Przy następnym wyborze budowli podłączone pady pozostają przypisane do graczy.
+Po wejściu wszystkich aktywnych budowniczych na czynne lądowisko rozpoczyna się odlot śmigłowca. Pełną animację zamyka ekran „Gratulacje!” z medalem obok nazwy budowli i czasu oraz z jednym zielonym ✓. Potwierdzenie przez Enter lub A na padzie prowadzi do menu „Graj” i „Ustawienia”. Ten sam przebieg dotyczy każdej z pięciu misji. Przy następnym wyborze budowli podłączone pady pozostają przypisane do graczy.
 
 ## Wybór ekipy i przeszkody
 
 1. Udostępnić pięć wyglądów i tryb jednoosobowy przed wyborem startu. Zapisywać wygląd i liczbę graczy.
 2. Ujednolicić zasady budowy oraz migrować ukończone plansze z poprzednich medali.
-3. Dodać upadek z miganiem po palecie, burzę na dachu i zamknięcie jednego magazynu podczas wizyty psa. Pies ma również przesuwać drabinę w obecności budowniczych, a złodziej ma kraść cegły i uciekać podskokami po zauważeniu gracza na dole.
+3. Dodać upadek z miganiem po palecie, burzę na dachu oraz psa przesuwającego drabinę w obecności budowniczych, a złodziej ma kraść cegły i uciekać podskokami po zauważeniu gracza na dole.
 4. Sprawdzić ukończenie wszystkich plansz samodzielnie i w parze, odtworzenie zapisu, sterowanie i produkcyjny build w obu przeglądarkach.

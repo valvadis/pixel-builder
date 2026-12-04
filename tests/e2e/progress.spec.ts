@@ -14,7 +14,7 @@ async function freshPage(page: Page) {
   await boot(page);
 }
 
-test("zapisuje jeden medal za planszę, zachowuje starsze i pozwala je osobno zresetować", async ({
+test("zapisuje jeden medal i najlepszy czas oraz zachowuje starsze medale", async ({
   page,
 }) => {
   await installFrames(page);
@@ -30,12 +30,25 @@ test("zapisuje jeden medal za planszę, zachowuje starsze i pozwala je osobno zr
   await tap(page, 1, 0);
   await tap(page, 0, 0);
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
-  const elapsed = await page.evaluate(() => window.testMissionFrames());
-  await run(page, planLevel(levels[0], elapsed));
-  await expect(
-    page.getByRole("heading", { name: "Gratulacje!" }),
-  ).toBeVisible();
-  await expect(page.getByRole("img", { name: medal })).toBeVisible();
+  const finish = async () => {
+    const elapsed = await page.evaluate(() => window.testMissionFrames());
+    await run(page, planLevel(levels[0], elapsed));
+    await expect(
+      page.getByRole("heading", { name: "Gratulacje!" }),
+    ).toBeVisible();
+    await expect(page.getByRole("img", { name: medal })).toBeVisible();
+    const time = page.locator("#result-time");
+    await expect(time).toHaveText(/^\d{2}:\d{2}$/);
+    return time.innerText();
+  };
+  await page.evaluate(() => window.testFrames(3600));
+  await expect(page.getByRole("timer")).toHaveText("01:00");
+  const slower = await finish();
+  await chooseWithKeyboard(page, "home");
+  await chooseWithKeyboard(page, "play");
+  await chooseWithKeyboard(page, "start");
+  const faster = await finish();
+  expect(faster < slower).toBe(true);
 
   await freshPage(page);
   await chooseWithKeyboard(page, "settings");
@@ -59,6 +72,10 @@ test("zapisuje jeden medal za planszę, zachowuje starsze i pozwala je osobno zr
   await expect(
     choice(page, "level-1").getByRole("img", { name: medal }),
   ).toHaveCount(1);
+  await expect(choice(page, "level-0").locator(".best-time")).toContainText(
+    faster,
+  );
+  await expect(choice(page, "level-1").locator(".best-time")).toHaveCount(0);
   await expect(choice(page, "level-2").getByRole("img")).toHaveCount(0);
   await screenshot(page, "medals.png");
   await chooseWithKeyboard(page, "back");
@@ -78,4 +95,5 @@ test("zapisuje jeden medal za planszę, zachowuje starsze i pozwala je osobno zr
   await chooseWithKeyboard(page, "play");
   await chooseWithKeyboard(page, "levels");
   await expect(page.locator(".level-medals").getByRole("img")).toHaveCount(0);
+  await expect(page.locator(".best-time")).toHaveCount(0);
 });

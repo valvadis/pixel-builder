@@ -4,7 +4,6 @@ import {
   BRICK_HEIGHT,
   BRICK_WIDTH,
   PLAN_PREVIEW_TICKS,
-  DOG_SIT_TICKS,
   FLIGHT_TICKS,
   planStation,
   type LevelDefinition,
@@ -139,7 +138,8 @@ test("tablica, czas podglądu oraz odzyskanie i ponowny montaż prawidłowej ceg
   await tap(page, 0, 0);
   const level = levels[0];
   const hud = page.locator("#hud"),
-    progress = page.locator("#progress");
+    progress = page.locator("#progress"),
+    clock = page.getByRole("timer");
   let feet = level.spawns[0];
   const label = (n: number) => n + " / " + level.blueprint.length;
   const frames = (count: number) =>
@@ -169,6 +169,9 @@ test("tablica, czas podglądu oraz odzyskanie i ponowny montaż prawidłowej ceg
     page.locator("#actions,#objective,#p1-hint,#p2-hint,#score"),
   ).toHaveCount(0);
   await expect(hud).not.toContainText(/wynik|punkt/i);
+  await expect(clock).toHaveText("00:00");
+  await frames(120);
+  await expect(clock).toHaveText("00:02");
   const hidden = await towerPixels(page, level);
   await keyAction();
   await expectHands(page, 1, true);
@@ -188,8 +191,6 @@ test("tablica, czas podglądu oraz odzyskanie i ponowny montaż prawidłowej ceg
   expect(await towerPixels(page, level)).toEqual(visible);
   await frames(1);
   expect(await towerPixels(page, level)).toEqual(hidden);
-
-  await frames(DOG_SIT_TICKS); // Cross the entrance after the first dog leaves.
 
   // Unobstructed bases can be compared byte-for-byte, wherever the designer
   // places the first columns and openings. Check the actual rendered bricks.
@@ -244,6 +245,7 @@ test("tablica, czas podglądu oraz odzyskanie i ponowny montaż prawidłowej ceg
   expect(new Set(masonry[0]).size).toBeGreaterThan(1);
   expect(masonry[1]).toEqual(masonry[0]);
   await frames(4);
+  const pausedTime = await clock.textContent();
   await page.keyboard.press("Escape");
   await frames(2);
   await expectCrewPause(page);
@@ -255,7 +257,8 @@ test("tablica, czas podglądu oraz odzyskanie i ponowny montaż prawidłowej ceg
   await frames(2);
   await frames(300);
   await page.keyboard.press("Escape");
-  await frames(2);
+  await frames(1);
+  await expect(clock).toHaveText(pausedTime!);
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
   await expect(progress).toHaveText(label(2));
   expect(await brickFaces()).toEqual(masonry);
@@ -298,10 +301,10 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
     // Whitespace between HUD blocks depends on the browser's layout.
     const hudText = await hud.innerText();
     expect(hudText.replace(/\s+/g, " ").trim()).toBe(
-      level.name + " CEGŁY 0 / " + level.blueprint.length,
+      level.name + " CZAS 00:00 CEGŁY 0 / " + level.blueprint.length,
     );
     await expect(hud).not.toContainText(
-      /CZAS|REKORD|wynik|punkt|poza obrysem|błęd|brakując|nadmiar|poprawn/i,
+      /REKORD|wynik|punkt|poza obrysem|błęd|brakując|nadmiar|poprawn/i,
     );
     await expect(
       page.locator("#actions,#objective,#p1-hint,#p2-hint,#score"),
@@ -378,6 +381,7 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
       height: 18,
     };
     const occupiedRoof = await readPixels(page, padRegion);
+    const buildTime = await page.getByRole("timer").textContent();
     await run(page, [{ ...flight, ticks: 29 }]);
     await expect(crew).toHaveCount(2);
     await run(page, [{ ...flight, ticks: flight.ticks - 2 - 29 }]);
@@ -399,7 +403,7 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
     await expect(
       page.locator("#actions,#objective,#p1-hint,#p2-hint,#score"),
     ).toHaveCount(0);
-    await expect(stage(page)).not.toContainText(/CZAS/i);
+    await expect(page.locator("#result-time")).toHaveText(buildTime!);
     if (index === levels.length - 1)
       await screenshot(page, "congratulations.png");
     await page.evaluate(() => window.testFrames(300));

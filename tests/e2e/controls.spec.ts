@@ -393,10 +393,17 @@ test("wybór poziomu klawiaturą zachowuje ostatnią zatwierdzoną budowę po an
   await expect(button(page, "start")).toBeFocused();
   await chooseWithKeyboard(page, "levels");
   await expect(button(page, "level-0")).toBeFocused();
+  const outline = await button(page, "level-0").evaluate(
+    (row) => getComputedStyle(row).borderColor,
+  );
+  await expect(button(page, "level-0").locator("svg")).toHaveCount(0);
   await page.keyboard.press("ArrowDown");
   await expect(button(page, "level-1")).toBeFocused();
+  await expect(button(page, "level-0")).toHaveCSS("border-color", outline);
+  await expect(button(page, "level-1")).not.toHaveCSS("border-color", outline);
   await page.keyboard.press("Enter");
   await expect(button(page, "level-1")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "level-1")).toHaveCSS("border-color", outline);
   await expect(button(page, "select-level")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(stage(page)).toHaveAttribute("data-screen", "join");

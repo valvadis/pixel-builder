@@ -3,10 +3,9 @@ import { installFrames } from "./frames";
 import { boot, chooseWithKeyboard, stage } from "./game";
 
 type Playback = {
-  effect: "music" | "bark";
+  effect: "music" | "pickup";
   action: "start" | "stop";
   queued: boolean;
-  notice: string | null;
 };
 
 declare global {
@@ -32,15 +31,14 @@ test("muzyka zapętla się, zapisuje i działa niezależnie od efektów", async 
       const effect =
         duration === 20
           ? "music"
-          : duration > 0.9 && duration < 0.92
-            ? "bark"
+          : duration > 0.109 && duration < 0.111
+            ? "pickup"
             : null;
       if (effect)
         window.testPlayback.push({
           effect,
           action,
           queued: when - node.context.currentTime > 18,
-          notice: document.querySelector("#dog-status")?.textContent ?? null,
         });
     }
     sources.start = function (...args) {
@@ -87,10 +85,11 @@ test("muzyka zapętla się, zapisuje i działa niezależnie od efektów", async 
     await chooseWithKeyboard(page, "back");
     await chooseWithKeyboard(page, "play");
     await chooseWithKeyboard(page, "start");
-    await frames(325);
-    await expect(page.locator("#dog-status")).toContainText(
-      "Słychać szczekanie",
-    );
+    await page.keyboard.press("Enter");
+    await frames(2);
+    await expect(
+      page.getByRole("img", { name: "Gracz 1, niesie cegłę" }),
+    ).toHaveCount(1);
   };
   await visit();
   expect(await log()).toEqual(musicStarts);
@@ -114,9 +113,8 @@ test("muzyka zapętla się, zapisuje i działa niezależnie od efektów", async 
   await visit();
   expect(await log()).toEqual([
     expect.objectContaining({
-      effect: "bark",
+      effect: "pickup",
       action: "start",
-      notice: expect.stringContaining("Słychać szczekanie"),
     }),
   ]);
 });

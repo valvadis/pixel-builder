@@ -41,7 +41,7 @@ describe("wspólna budowa i ewakuacja", () => {
       expect(rolledByCrew).toBe(true);
       expect(log.some((e) => e.type === "pallet-warning")).toBe(true);
       expect(log.some((e) => e.type === "pallet-down")).toBe(true);
-      expect(log.filter((e) => e.type === "bark").length).toBeGreaterThan(1);
+      expect(log.some((e) => e.type === "ladder-shove")).toBe(true);
       expect(dogPose(level, session.state.dog)).toBeNull();
       const builds = log.filter((e) => e.type === "build");
       const recoveries = log.filter((e) => e.type === "recover");
@@ -62,6 +62,7 @@ describe("wspólna budowa i ewakuacja", () => {
       expect(log.filter((e) => e.type === "evacuating")).toHaveLength(1);
       expect(log.filter((e) => e.type === "complete")).toHaveLength(0);
       expect(session.state.evacuationTicks).toBe(1);
+      const buildTicks = session.state.ticks;
       const wall = session.state.filled;
       const crew = session.state.players;
       for (let t = 2; t < FLIGHT_TICKS; t++) {
@@ -77,6 +78,7 @@ describe("wspólna budowa i ewakuacja", () => {
         phase: "levelComplete",
         levelIndex: index,
         evacuationTicks: FLIGHT_TICKS,
+        ticks: buildTicks,
       });
       expect(completed.dog).toEqual(INITIAL_DOG);
       expect(completed.filled).toBe(wall);

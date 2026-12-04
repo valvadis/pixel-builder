@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   BRICK_WIDTH,
-  dogSpot,
   IDLE,
   INVULNERABLE_TICKS,
   type Axis,
@@ -154,49 +153,6 @@ test("przytrzymanie Enter albo A przesuwa drabinę, a hamulec chroni partnera", 
   await expectWorkerAt(page, 1, { x: moved, y: ground });
 });
 
-test("szczeknięcie zapowiada wyjście psa, który potem wraca do magazynu", async ({
-  page,
-}) => {
-  const { step, walk, until } = await site(page);
-  const ladder = home + 4 * BRICK_WIDTH;
-  await step((ladder - home) / 2, { actionHeld: true, x: 1 });
-  await step(1);
-  expect(await railX(page)).toBe(ladder);
-  await walk(1, second.x, ladder);
-  const scarf = (x: number) =>
-    coloredPixels(page, x - 8, ground - 12, 16, 12, rgba(255, 0, 77));
-  const dog = "#dog-status";
-  const left = dogSpot(level, "left");
-  const right = dogSpot(level, "right");
-  expect(await scarf(left)).toBe(0);
-  await until(dog, /szczekanie przy lewym magazynie/, 450);
-  expect(await scarf(left)).toBe(0);
-  await step(42);
-  expect(await scarf(left)).toBe(0);
-  await until(dog, /blokuje wejście do lewego magazynu/, 90);
-  await step(24);
-  expect(await scarf(left)).toBeGreaterThan(2);
-  expect(await scarf(ladder)).toBe(0);
-  expect(await scarf(right)).toBe(0);
-  await screenshot(page, "dog.png");
-
-  await step(8, {}, { y: -1 });
-  await expectWorkerAt(page, 2, { x: ladder, y: firstDeck });
-
-  await step(250);
-  await expect(page.locator(dog)).toBeEmpty();
-  expect(await scarf(left)).toBe(0);
-  await until(dog, /szczekanie przy prawym magazynie/, 1500);
-  expect(await scarf(right)).toBe(0);
-  await until(dog, /blokuje wejście do prawego magazynu/, 90);
-  await step(24);
-  expect(await scarf(right)).toBeGreaterThan(2);
-  expect(await scarf(ladder)).toBe(0);
-  await step(250);
-  await expect(page.locator(dog)).toBeEmpty();
-  expect(await scarf(right)).toBe(0);
-});
-
 test("pies przesuwa drabinę, choć drugi budowniczy stoi na ziemi", async ({
   page,
 }) => {
@@ -288,7 +244,12 @@ test("złodziej wynosi cegłę spod drugiej, a budowniczy naprawia dziurę", asy
   await progress(1);
   expect(await pixel(bottom)).toEqual(original);
   expect(await pixel(top)).toEqual(upperBrick);
-  await screenshot(page, "brick-thief.png");
+  const scene = await page.locator("#world canvas").evaluate((canvas) => {
+    return (canvas as HTMLCanvasElement).toDataURL();
+  });
+  expect
+    .soft(Buffer.from(scene.split(",")[1], "base64"))
+    .toMatchSnapshot("brick-thief.png");
 
   await step(60);
   await expect(page.locator("#site-status")).toBeEmpty();
@@ -382,23 +343,28 @@ test("paleta zajmuje dwa pola i zwalnia je po podniesieniu, reszta placu działa
   await progress(2);
 });
 
-test("pies zamyka odwiedzany magazyn, a po drugiej stronie można pobrać cegłę", async ({
+test("pies zostawia otwarte oba magazyny podczas wypadu po drabinę", async ({
   page,
 }) => {
-  const { step, walk, until } = await site(page);
-  await walk(1, second.x, second.x + 14);
-  await until("#dog-status", /blokuje wejście do lewego/, 480);
-  await step(3);
-  const pushed = first.x + 12;
-  await expectWorkerAt(page, 1, { x: pushed, y: ground });
+  const { step, until } = await site(page);
+  await step(620);
+  await expectWorkerAt(page, 1, first);
+  await expectWorkerAt(page, 2, second);
+  expect(
+    await coloredPixels(page, 0, ground - 12, 320, 12, rgba(255, 0, 77)),
+  ).toBe(0);
+  await until("#site-status", /Pies jest przy kołach drabiny/, 360);
   await tap(page, 0, 0);
-  await expectHands(page, 1, false);
-  await walk(0, pushed, second.x);
-  await tap(page, 0, 0);
+  await tap(page, 1, 0);
   await expectHands(page, 1, true);
-  await expectWorkerAt(page, 1, second);
-  await step(250);
-  await expect(page.locator("#dog-status")).toBeEmpty();
+  await expectHands(page, 2, true);
+  await tap(page, 0, 0);
+  await tap(page, 1, 0);
+  await expectHands(page, 1, false);
+  await expectHands(page, 2, false);
+  await step(180);
+  await expectWorkerAt(page, 1, first);
+  await expectWorkerAt(page, 2, second);
 });
 
 test("błysk ekranu strąca budowniczego z dachu, który spada i miga", async ({
@@ -408,7 +374,6 @@ test("błysk ekranu strąca budowniczego z dachu, który spada i miga", async ({
   const weather = "#storm-status";
   await step(2960);
   const ladder = await railX(page);
-  await walk(0, first.x + 12, first.x);
   await tap(page, 0, 0);
   await expectHands(page, 1, true);
   await walk(0, first.x, ladder);
@@ -438,6 +403,6 @@ test("błysk ekranu strąca budowniczego z dachu, który spada i miga", async ({
   expect(await cap()).toBe(0);
   await step(INVULNERABLE_TICKS);
   await expectWorkerAt(page, 1, { x: ladder, y: ground });
-  await expectWorkerAt(page, 2, { x: second.x - 12, y: ground });
+  await expectWorkerAt(page, 2, second);
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
 });

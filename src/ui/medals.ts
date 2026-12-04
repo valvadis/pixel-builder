@@ -1,4 +1,4 @@
-export const medalName = "Medal za ukończenie";
+const medalName = "Medal za ukończenie";
 
 export function medalIcon(): string {
   const emblem = "M9 10h2v2h3v2h-2v2h-4v-2H6v-2h3z";

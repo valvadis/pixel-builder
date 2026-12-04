@@ -1,11 +1,4 @@
-import {
-  DOG_SIT_TICKS,
-  DOG_LADDER_PUSH_TICKS,
-  DOG_WARNING_TICKS,
-  dogPose,
-  type DogState,
-  type LevelDefinition,
-} from "../../domain";
+import { dogPose, type DogState, type LevelDefinition } from "../../domain";
 import { ink, rect, type Paper } from "./pixels";
 
 const fur = "#D89A63";
@@ -80,23 +73,7 @@ export function paintDog(p: Paper, level: LevelDefinition, dog: DogState) {
   p.save();
   p.translate(pose.x, pose.y);
   p.scale(pose.facing, 1);
-  if (pose.phase === "warning") {
-    const pulse = (DOG_WARNING_TICKS - dog.remaining) % 20;
-    if (pulse < 15) {
-      const spread = Math.floor(pulse / 6);
-      rect(p, 10 + spread, -15 - spread, 2, 2, ink.cream);
-      rect(p, 14 + spread, -10, 3, 1, ink.cream);
-    }
-  } else if (pose.phase === "sitting" || pose.phase === "ladder-push") {
-    const elapsed =
-      (pose.phase === "sitting" ? DOG_SIT_TICKS : DOG_LADDER_PUSH_TICKS) -
-      dog.remaining;
-    sit(p, elapsed);
-    if (elapsed < 45 && elapsed % 20 < 12) {
-      const spread = Math.floor((elapsed % 20) / 4);
-      rect(p, 11 + spread, -11 - spread, 2, 1, ink.cream);
-      rect(p, 14 + spread, -8, 2, 1, ink.cream);
-    }
-  } else run(p, Math.floor(dog.remaining / 5) % 4);
+  if (pose.phase === "ladder-push") sit(p, dog.remaining);
+  else run(p, Math.floor(dog.remaining / 5) % 4);
   p.restore();
 }

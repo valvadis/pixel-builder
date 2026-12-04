@@ -46,20 +46,6 @@ for title, notes in SCORES.items():
 
 # Three short woofs one third of a second apart.
 noise = random.Random(2600)
-bark = bytearray()
-for beat, (duration, pitch) in enumerate(((.24, 1), (.20, .88), (.24, .96))):
-    start = round(beat * RATE / 3)
-    bark.extend(bytes(2 * start - len(bark)))
-    phase = 0
-    for i in range(round(duration * RATE)):
-        t = i / RATE
-        phase += pitch * (135 + 205 * math.exp(-22 * t)) / RATE
-        angle = 2 * math.pi * phase
-        voice = .42 * math.sin(angle) + .36 * math.sin(3 * angle) + .22 * math.sin(5 * angle)
-        breath = noise.uniform(-1, 1) * .32 * math.exp(-38 * t)
-        envelope = min(1, t / .012) * (1 - t / duration) ** 1.4
-        bark.extend(struct.pack("<h", round((voice + breath) * envelope * 11500)))
-write_wav("bark", bark)
 
 # A distant roll warns the crew. The strike adds a short crack over the decay.
 for name, duration, strike in (("storm-warning", .54, False), ("lightning", .78, True)):

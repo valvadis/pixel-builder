@@ -4,7 +4,8 @@ import type { Appearance } from "../config";
 import { controls, keyLabel, type InputHub } from "../adapters/input";
 import type { Settings } from "../adapters/storage";
 import { icon, type Icon } from "./icons";
-import { medalIcon, medalName } from "./medals";
+import { medalIcon } from "./medals";
+import { formatDuration } from "./duration";
 
 export type Screen =
   | "home"
@@ -97,14 +98,16 @@ export function screenHTML(o: Options): string {
       );
     }
     case "levels": {
-      const rows = o.levels.map(
-        (
-          entry,
-          i,
-        ) => `<button class="choice level-option" aria-pressed="${i === o.selectedLevelIndex}" data-id="level-${i}">
-        <span class="level-number">${i + 1}</span><span>${entry.name}</span><span class="level-medals">${settings.medals[entry.id] ? medalIcon() : ""}</span>${i === o.selectedLevelIndex ? icon("check") : ""}
-      </button>`,
-      );
+      const rows = o.levels.map((entry, i) => {
+        const medal = settings.medals[entry.id];
+        const time =
+          typeof medal === "number"
+            ? `<span class="best-time"><span class="visually-hidden">Najlepszy czas </span>${formatDuration(medal)}</span>`
+            : "";
+        return `<button class="choice level-option" aria-pressed="${i === o.selectedLevelIndex}" data-id="level-${i}">
+        <span class="level-number">${i + 1}</span><span>${entry.name}</span><span class="level-medals">${medal ? medalIcon() : ""}${time}</span>
+      </button>`;
+      });
       return panel(
         "Wybierz poziom",
         `
@@ -143,7 +146,7 @@ export function screenHTML(o: Options): string {
         screen === "reset-settings"
           ? "Przywrócić ustawienia domyślne?"
           : "Usunąć wszystkie medale?",
-        `<p>${screen === "reset-settings" ? "Przywrócisz domyślne sterowanie, dźwięk, muzykę i ekipę. Zdobyte medale zachowasz." : "Usuniesz zdobyte medale ze wszystkich pięciu plansz."}</p>${actions(action("confirm-reset", "Zatwierdź", "check"), action("cancel-reset", "Anuluj", "cross"))}`,
+        `<p>${screen === "reset-settings" ? "Przywrócisz domyślne sterowanie, dźwięk, muzykę i ekipę. Zachowasz medale i czasy." : "Usuniesz medale i najlepsze czasy ze wszystkich pięciu plansz."}</p>${actions(action("confirm-reset", "Zatwierdź", "check"), action("cancel-reset", "Anuluj", "cross"))}`,
       );
     case "keys":
       return panel(
@@ -159,11 +162,18 @@ export function screenHTML(o: Options): string {
         ),
       );
     case "result":
-      return panel(
-        "Gratulacje!",
-        `<div class="award">${medalIcon()}<div><strong>${medalName}</strong><p>${level.name}</p></div></div>${actions(action("home", "Wróć do menu głównego", "check"))}`,
-      );
+      return `<section class="panel">
+        <div class="award">${medalIcon()}<div class="award-copy">
+          <h2>Gratulacje!</h2><p>${level.name} · <span id="result-time">${formatDuration(state.ticks)}</span></p>
+        </div></div>
+        ${actions(action("home", "Wróć do menu głównego", "check"))}
+      </section>`;
     case "play":
-      return `<div id="hud"><strong class="name">${level.name}</strong><div class="brick-count"><small>CEGŁY</small><strong id="progress">${state.filled.length} / ${level.blueprint.length}</strong></div></div><div class="visually-hidden"><span id="builder-1" role="img"></span><span id="builder-2" role="img"></span><span id="dog-status" role="status"></span><span id="site-status" role="status"></span><span id="storm-status" role="status"></span></div>`;
+      return `<div id="hud"><strong class="name">${level.name}</strong>
+        <div class="hud-metrics">
+          <div><small>CZAS</small><strong id="build-clock" role="timer" aria-label="Czas budowy">${formatDuration(state.ticks)}</strong></div>
+          <div><small>CEGŁY</small><strong id="progress">${state.filled.length} / ${level.blueprint.length}</strong></div>
+        </div>
+      </div><div class="visually-hidden"><span id="builder-1" role="img"></span><span id="builder-2" role="img"></span><span id="site-status" role="status"></span><span id="storm-status" role="status"></span></div>`;
   }
 }

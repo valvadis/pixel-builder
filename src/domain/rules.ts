@@ -8,7 +8,7 @@ import {
   initialHazards,
 } from "./hazards";
 import type { PalletState } from "./hazard-types";
-import { advanceDog, blockedWarehouse, dogShove, INITIAL_DOG } from "./dog";
+import { advanceDog, dogShove, INITIAL_DOG } from "./dog";
 import type {
   BuildSlot,
   Commands,
@@ -148,12 +148,7 @@ export function playTick(
     parkedX(state.ladder.x, level.ladder) === state.ladder.x &&
     ladderOccupied(state, commands, level);
   let ladder = handleLadder(state, commands, level, occupied, holdTicks);
-  let dog = wasReady ? INITIAL_DOG : advanceDog(state.dog, level, ladder.x);
-  const blockedStore = blockedWarehouse(dog);
-  const barked =
-    (dog.phase === "warning" && state.dog.phase === "away") ||
-    (dog.phase === "sitting" && state.dog.phase === "approaching") ||
-    (dog.phase === "ladder-push" && state.dog.phase === "ladder-approach");
+  let dog = wasReady ? INITIAL_DOG : advanceDog(state.dog, ladder.x);
   const climbX = parkedX(ladder.x, level.ladder) === ladder.x ? ladder.x : null;
   const moveOne = (i: 0 | 1): PlayerState => {
     const p = state.players[i],
@@ -167,24 +162,6 @@ export function playTick(
     return move(p, input, level, climbX);
   };
   const players: [PlayerState, PlayerState] = [moveOne(0), moveOne(1)];
-  if (blockedStore !== undefined) {
-    const door = level.stores[blockedStore];
-    const shove = blockedStore === 0 ? 6 : -6;
-    for (const i of [0, 1] as const) {
-      const p = players[i];
-      if (
-        !p.active ||
-        p.y !== level.ground.y ||
-        distanceSquared(chest(p), door) > REACH ** 2
-      )
-        continue;
-      players[i] = { ...p, x: worldX(p.x + shove) };
-      if (ladder.heldBy === p.id) {
-        ladder = { x: parkedX(ladder.x, level.ladder), heldBy: null };
-        holdTicks[i] = 0;
-      }
-    }
-  }
   const shoveX =
     state.dog.phase === "ladder-push" && ladder.heldBy === null
       ? dogShove(dog, level, ladder.x)
@@ -236,8 +213,7 @@ export function playTick(
     if (p.carrying !== state.players[i].carrying) continue;
     const mate = i === 0 ? 1 : 0;
     const store = level.stores.some(
-      (s, index) =>
-        index !== blockedStore && distanceSquared(chest(p), s) <= REACH ** 2,
+      (s) => distanceSquared(chest(p), s) <= REACH ** 2,
     );
     if (!p.carrying) {
       const target = nearestRecoverable(p, level, state.filled);
@@ -309,8 +285,6 @@ export function playTick(
       if (theft) events.push(theft);
       events.push({ type: "ready" });
     }
-  } else if (barked) {
-    events.push({ type: "bark" });
   }
   if (!ready) {
     if (shoveX !== ladder.x) {

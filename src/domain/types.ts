@@ -57,16 +57,9 @@ export type DogState = {
   readonly side: "left" | "right";
   readonly remaining: number;
 } & (
-  | { readonly phase: "away" | "resting" }
+  | { readonly phase: "away" }
   | {
-      readonly phase:
-        | "warning"
-        | "approaching"
-        | "sitting"
-        | "leaving"
-        | "ladder-approach"
-        | "ladder-push"
-        | "ladder-return";
+      readonly phase: "ladder-approach" | "ladder-push" | "ladder-return";
       readonly targetX: number;
     }
 );
@@ -93,6 +86,6 @@ export type GameEvent =
   | { type: "pickup" | "pass" | "return"; player: PlayerId }
   | { type: "build"; player: PlayerId; slot: string }
   | { type: "recover"; player: PlayerId; slot: string }
-  | { type: "ready" | "evacuating" | "complete" | "bark" };
+  | { type: "ready" | "evacuating" | "complete" };
 export const IDLE: InputCommand = { x: 0, y: 0, action: false };
 export const NEUTRAL: Commands = [IDLE, IDLE];

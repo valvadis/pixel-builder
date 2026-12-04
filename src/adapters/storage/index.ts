@@ -18,13 +18,13 @@ export interface Settings {
   bindings: Bindings;
   crew: CrewSize;
   appearances: CrewAppearance;
-  medals: Partial<Record<string, true>>;
+  medals: Partial<Record<string, true | number>>;
 }
 
 export interface PreferencesStore {
   load(): Settings;
   save(settings: Settings): void;
-  award(settings: Settings, levelId: string): void;
+  award(settings: Settings, levelId: string, ticks: number): void;
   clearMedals(settings: Settings): void;
 }
 
@@ -89,17 +89,25 @@ function medalKeys(port: KeyValueStorage) {
   }
   return keys;
 }
+const timeKey = (id: string, ticks: number) =>
+  medalPrefix + id + "/time-" + ticks;
+const validTime = (ticks: number) => Number.isSafeInteger(ticks) && ticks > 0;
+const bestTime = (medal: true | number | undefined) =>
+  typeof medal === "number" ? medal : Infinity;
+
 function storedMedals(port: KeyValueStorage): Settings["medals"] {
   const medals: Settings["medals"] = {};
   for (const key of medalKeys(port)) {
-    const [id, legacy, extra] = key.slice(medalPrefix.length).split("/");
-    if (
-      validId(id) &&
-      extra === undefined &&
-      (legacy === undefined || isLegacyMedal(legacy)) &&
-      port.getItem(key) === "1"
-    )
-      medals[id] = true;
+    const [id, suffix, extra] = key.slice(medalPrefix.length).split("/");
+    if (!validId(id) || extra !== undefined || port.getItem(key) !== "1")
+      continue;
+    if (suffix === undefined || isLegacyMedal(suffix)) {
+      medals[id] ??= true;
+    } else if (suffix.startsWith("time-")) {
+      const ticks = Number(suffix.slice("time-".length));
+      if (validTime(ticks) && key === timeKey(id, ticks))
+        medals[id] = Math.min(ticks, bestTime(medals[id]));
+    }
   }
   return medals;
 }
@@ -109,7 +117,7 @@ function legacyMedals(value: unknown, medals: Settings["medals"]): string[] {
   for (const [id, earned] of Object.entries(value)) {
     if (!validId(id) || !Array.isArray(earned) || !earned.some(isLegacyMedal))
       continue;
-    medals[id] = true;
+    medals[id] ??= true;
     keys.push(medalPrefix + id);
   }
   return keys;
@@ -214,14 +222,20 @@ export function createPreferencesStore(
         /* The caller retains the current settings throughout this session. */
       }
     },
-    award(settings, id) {
-      if (!validId(id)) return;
-      settings.medals[id] = true;
+    award(settings, id, ticks) {
+      if (!validId(id) || !validTime(ticks)) return;
+      settings.medals[id] = Math.min(ticks, bestTime(settings.medals[id]));
       try {
         const port = storage();
-        // Distinct awards commute even when two tabs finish at the same time.
-        port.setItem(medalPrefix + id, "1");
         const medals = storedMedals(port);
+        const previous = bestTime(medals[id]);
+        if (ticks < previous) {
+          // Concurrent finishes use distinct keys, so a slower run cannot
+          // overwrite a faster time. Retire the known previous best.
+          port.setItem(timeKey(id, ticks), "1");
+          if (Number.isFinite(previous)) port.removeItem(timeKey(id, previous));
+          medals[id] = ticks;
+        }
         legacyMedals(readRecord(port.getItem(storeKey))?.medals, medals);
         settings.medals = medals;
       } catch {

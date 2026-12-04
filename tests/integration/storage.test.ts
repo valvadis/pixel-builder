@@ -66,9 +66,9 @@ it("tworzy niezależne domyślne preferencje i odtwarza dźwięk, deadzone, ekip
   settings.deadzone = 0.4;
   settings.crew = 1;
   settings.appearances = ["red", "red"];
-  store.award(settings, "city-hall");
-  store.award(settings, "city-hall");
-  store.award(settings, "history-museum");
+  store.award(settings, "city-hall", 4800);
+  store.award(settings, "city-hall", 4800);
+  store.award(settings, "history-museum", 7000);
   settings.bindings[1].action = "KeyP";
   store.save(settings);
   expect(store.load()).toEqual(settings);
@@ -76,7 +76,7 @@ it("tworzy niezależne domyślne preferencje i odtwarza dźwięk, deadzone, ekip
   settings.music = false;
   store.save(settings);
   expect(store.load()).toEqual(settings);
-  expect(writeCount()).toBe(5);
+  expect(writeCount()).toBe(4);
   expect(defaultSettings().medals).toEqual({});
   expect(defaultSettings().bindings[1].action).toBe("KeyF");
 });
@@ -238,10 +238,10 @@ it("uszkodzone ustawienia lub blokada zapisu nie przerywają gry", () => {
   });
   expect(blocked.load()).toEqual(defaultSettings());
   const local = defaultSettings();
-  blocked.award(local, "city-hall");
-  blocked.award(local, "city-hall");
+  blocked.award(local, "city-hall", 4800);
+  blocked.award(local, "city-hall", 4900);
   blocked.save(local);
-  expect(local.medals).toEqual({ "city-hall": true });
+  expect(local.medals).toEqual({ "city-hall": 4800 });
   blocked.clearMedals(local);
   expect(local.medals).toEqual({});
 });
@@ -255,16 +255,16 @@ it("dwie karty niezależnie zapisują opcje, przyznają oba medale i czyszczą k
   a.muted = true;
   a.crew = 1;
   first.save(a);
-  second.award(b, "city-hall");
-  first.award(a, "city-hall");
-  second.award(b, "history-museum");
+  second.award(b, "city-hall", 4500);
+  first.award(a, "city-hall", 4300);
+  second.award(b, "history-museum", 8100);
   a.deadzone = 0.4;
   first.save(a);
   expect(open().load()).toMatchObject({
     crew: 1,
     muted: true,
     deadzone: 0.4,
-    medals: { "city-hall": true, "history-museum": true },
+    medals: { "city-hall": 4300, "history-museum": 8100 },
   });
   second.clearMedals(b);
   a.muted = false; // This tab still has its older collection in memory.
@@ -275,8 +275,8 @@ it("dwie karty niezależnie zapisują opcje, przyznają oba medale i czyszczą k
     crew: 1,
     medals: {},
   });
-  first.award(a, "city-hall");
-  expect(a.medals).toEqual({ "city-hall": true });
+  first.award(a, "city-hall", 4900);
+  expect(a.medals).toEqual({ "city-hall": 4900 });
   expect(open().load().medals).toEqual(a.medals);
   expect(port.getItem("other-game/medals/city-hall/gold")).toBe("1");
 });
@@ -324,4 +324,28 @@ it("odczytuje dawne rozdzielone medale i odrzuca złą ekipę", () => {
   });
   store.clearMedals(settings);
   expect(store.load().medals).toEqual({});
+});
+
+it("łączy dawne medale z najlepszym czasem i ignoruje gorsze lub błędne wyniki", () => {
+  const { port, open } = storage({ medals: { "city-hall": ["gold"] } });
+  const key = "pixel-builders/medals/city-hall/";
+  port.setItem(key + "time-4501", "1");
+  port.setItem(key + "time-4400", "1");
+  port.setItem(key + "time-1.5", "1");
+  port.setItem(key + "time-0", "1");
+  port.setItem(key + "time-0300", "1");
+  port.setItem(key + "time-4000", "bad");
+  port.setItem(key + "silver", "1");
+  const store = open();
+  const settings = store.load();
+  expect(settings.medals).toEqual({ "city-hall": 4400 });
+  for (const ticks of [0, Infinity, NaN, 60.5, 4600, 4400])
+    store.award(settings, "city-hall", ticks);
+  store.award(settings, "__proto__", 3000);
+  expect(open().load().medals).toEqual({ "city-hall": 4400 });
+  store.award(settings, "city-hall", 4399);
+  expect(port.getItem(key + "time-4400")).toBeNull();
+  expect(open().load().medals).toEqual({ "city-hall": 4399 });
+  store.clearMedals(settings);
+  expect(open().load().medals).toEqual({});
 });

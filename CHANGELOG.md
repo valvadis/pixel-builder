@@ -1,5 +1,11 @@
 # Historia zmian
 
+## Czas budowy i ekran ukończenia
+
+- HUD mierzy czas do wejścia na lądowisko. Po odlocie czas widnieje przy medalu, a lista plansz pokazuje najlepszy lokalny wynik.
+- Gratulacje mają jeden krój pisma, a obramowanie wskazuje wybraną planszę.
+- Pies wbiega na plac wyłącznie po drabinę. Usunięto szczekanie i interakcje z magazynami.
+
 ## Ekipa w trakcie gry i przeszkody
 
 - Esc i Start otwierają ekipę podczas misji. Z tego ekranu można zmienić klawisze, wygląd i udział drugiego gracza, wznowić budowę lub potwierdzić jej przerwanie.

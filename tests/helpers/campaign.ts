@@ -6,7 +6,6 @@ import {
   chest,
   closestSlot,
   distanceSquared,
-  blockedWarehouse,
   IDLE,
   isAvailable,
   isBuildComplete,
@@ -75,7 +74,7 @@ function steer(
   const p = state.players[i];
   if (!p.active || p.forcedFall) return IDLE;
   const partner = state.players[1 - i];
-  const store = level.stores[blockedWarehouse(state.dog) === i ? 1 - i : i];
+  const store = level.stores[i];
   const ladder = state.ladder;
   const dog = state.dog;
   const go = (target: Point) => {
