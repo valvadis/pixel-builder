@@ -3,6 +3,7 @@ const paths = {
   cross:
     "M2 2h3v2h2v2h2V4h2V2h3v3h-2v2h-2v2h2v2h2v3h-3v-2H9v-2H7v2H5v2H2v-3h2V9h2V7H4V5H2z",
   play: "M4 2h2v2h3v2h3v2h2v1h-2v2H9v2H6v2H4z",
+  exit: "M1 1h8v4H7V3H3v10h4v-2h2v4H1z M5 7h6V5h2v2h2v2h-2v2h-2V9H5z",
   gear: "M6 1h4v2h2V2h2v2h-1v2h2v4h-2v2h1v2h-2v-1h-2v2H6v-2H4v1H2v-2h1v-2H1V6h2V4H2V2h2v1h2zM6 6v4h4V6z",
   sound:
     "M1 6h3V5h2V3h2v10H6v-2H4v-1H1z M10 5h2v1h1v4h-1v1h-2V9h1V7h-1zM13 2h1v2h1v2h1v4h-1v2h-1v2h-1v-3h1V5h-1z",

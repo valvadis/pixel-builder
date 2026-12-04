@@ -34,8 +34,13 @@ type Options = {
 };
 const btn = (id: string, label: string, symbol: Icon, hint = "") =>
   `<button class="choice" data-id="${id}">${icon(symbol)}<span>${label}</span>${hint ? `<kbd>${hint}</kbd>` : ""}</button>`;
-const action = (id: string, label: string, symbol: "check" | "cross") =>
-  `<button class="panel-action ${symbol}" data-id="${id}" title="${label}" aria-label="${label}">${icon(symbol)}</button>`;
+const action = (
+  id: string,
+  label: string,
+  symbol: Icon,
+  tone: "check" | "cross" = symbol === "cross" ? "cross" : "check",
+) =>
+  `<button class="panel-action ${tone}" data-id="${id}" title="${label}" aria-label="${label}">${icon(symbol)}</button>`;
 const actions = (...buttons: string[]) =>
   `<div class="action-row">${buttons.join("")}</div>`;
 const panel = (title: string, body: string) =>
@@ -89,8 +94,8 @@ export function screenHTML(o: Options): string {
         ${
           paused
             ? actions(
-                action("resume", text.crew.resume, "check"),
-                action("interrupt", text.crew.quit, "cross"),
+                action("resume", text.crew.resume, "play", "check"),
+                action("interrupt", text.crew.quit, "exit", "cross"),
               )
             : `<button class="choice level-picker" data-id="levels"><span>${text.levels.label}</span><strong>${levelName(o.levels[o.selectedLevelIndex], language)}</strong>${icon("play")}</button>
              ${actions(action("start", text.crew.start, "check"), action("back", text.crew.back, "cross"))}`

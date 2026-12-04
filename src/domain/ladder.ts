@@ -42,7 +42,9 @@ export function ladderOccupied(
 }
 
 /** Defer a still press only at a usable handle. Releasing it performs the
- * ordinary interaction once; a horizontal drag or a long press claims the wheels. */
+ * ordinary interaction once; a horizontal drag or a long press claims the wheels.
+ * A press that already performed an interaction (e.g. placing a brick) is spent
+ * (held = -1) until released, so it can neither repeat on release nor grip. */
 export function handlePress(
   state: GameState,
   commands: Commands,
@@ -58,14 +60,15 @@ export function handlePress(
     !p.carrying &&
     p.y === level.ground.y &&
     Math.abs(state.ladder.x - p.x) <= GRIP_REACH;
-  if (c.actionHeld && atHandle) {
-    const held = c.x ? GRIP_HOLD_TICKS : Math.min(GRIP_HOLD_TICKS, prior + 1);
+  if (c.actionHeld && atHandle && (c.action || prior >= 0)) {
+    const held = c.x
+      ? GRIP_HOLD_TICKS
+      : Math.min(GRIP_HOLD_TICKS, Math.max(0, prior) + 1);
     return { held, action: false };
   }
-  return {
-    held: 0,
-    action: c.action || (!c.actionHeld && prior > 0 && prior < GRIP_HOLD_TICKS),
-  };
+  const action =
+    c.action || (!c.actionHeld && prior > 0 && prior < GRIP_HOLD_TICKS);
+  return { held: c.actionHeld && (action || prior < 0) ? -1 : 0, action };
 }
 
 export function handleLadder(

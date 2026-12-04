@@ -162,6 +162,24 @@ describe("wspólna drabina na kółkach", () => {
         expect(graph.some((p) => p.x === maxX && p.y === floor.y)).toBe(true);
     }
   });
+  it("a press that places a brick at the handle is spent: holding or releasing it neither recovers the brick nor grips", () => {
+    const slot = level.slots.find((s) => s.floorY === level.ground.y)!;
+    const place: InputCommand = { ...grip, action: true };
+    for (const holdFor of [1, 30]) {
+      let s: GameState = {
+        ...start(p(slot.x, slot.floorY, true)),
+        ladder: { x: slot.x, heldBy: null },
+      };
+      s = step(s, [place, IDLE]);
+      expect(s.filled).toEqual([slot.id]);
+      expect(s.players[0].carrying).toBe(false);
+      for (let i = 0; i < holdFor; i++) s = step(s, [grip, IDLE]);
+      s = step(s, NEUTRAL);
+      expect(s.filled).toEqual([slot.id]);
+      expect(s.players[0].carrying).toBe(false);
+      expect(s.ladder.heldBy).toBeNull();
+    }
+  });
   it("reads a held grip in every fixed step and parks on the frame that releases it", () => {
     const s = new GameSession(levels);
     s.start();
