@@ -34,10 +34,10 @@ Poniższe wymagania mają pierwszeństwo wobec pierwotnych zapisów v2.0 dotycz�
 Gra przegladarkowa 2D dla dwoch osob na jednym komputerze, inspirowana mechanika Master Builder (Atari 2600), z oryginalna grafika i dzwiekiem. Gracze wspolnie buduja konstrukcje na jednej nieruchomej planszy. Bez kont, sieci, backendu, telemetrii i platnych zasobow. Języki interfejsu: polski i angielski. Docelowy hosting: statyczny MyDevil.
 
 ## 2. Stack i narzedzia
-- Phaser 3, TypeScript strict, Vite, npm; Node.js w wersji LTS zgodnej z zaleznosciami, przypietej w .nvmrc.
+- TypeScript strict, Vite, npm, bez bibliotek uruchomieniowych (zadnych zaleznosci produkcyjnych); Node.js w wersji LTS zgodnej z zaleznosciami, przypietej w .nvmrc.
 - Vitest (jednostkowe i integracyjne), Playwright (E2E), dependency-cruiser (reguly zaleznosci), ESLint, Prettier.
 - Zapisz lockfile; przypnij kompatybilne wersje. Bez Reacta, serwera produkcyjnego i zewnetrznych uslug.
-- Phaser odpowiada za renderowanie, wejscie i audio; deterministyczna fizyka kafelkowa w czystym TypeScript stanowi jedyne zrodlo prawdy. Nie duplikuj kolizji w Arcade Physics.
+- Renderowanie (Canvas 2D 320 x 240 i petla requestAnimationFrame), wejscie (zdarzenia klawiatury, Gamepad API) i audio (Web Audio) korzystaja bezposrednio z API przegladarki; deterministyczna fizyka kafelkowa w czystym TypeScript stanowi jedyne zrodlo prawdy. Nie duplikuj kolizji w Arcade Physics.
 
 ## 3. Rozgrywka
 - Menu: Graj, Instrukcja, Ustawienia dzwieku. START uruchamia poziom 1 z dwiema postaciami.
@@ -95,14 +95,14 @@ Po wypełnieniu projektu obaj gracze muszą dotrzeć do oznaczonej strefy odbior
 src/
   domain/          # typy, stan, fizyka, reguly budowania, wynik
   application/     # GameSession, tick, komendy, zdarzenia
-  adapters/        # Phaser input/render/audio, storage
-  scenes/          # Boot, Menu, Game, Results
+  adapters/        # wejscie, grafika Canvas 2D, audio Web Audio, storage
+  scenes/          # petla klatek i skladanie obrazu (menu, gra, wyniki)
   levels/          # JSON i loader/walidator
   main.ts          # composition root
   config.ts
 tests/{unit,integration,architecture,e2e}/
 ```
-- domain: czysty TS, bez Phaser, DOM, storage, zegara systemowego i losowosci niekontrolowanej. application zalezy od domain; adaptery i sceny korzystaja z publicznych API application/domain, nigdy odwrotnie. Sceny nie importuja siebie wzajemnie; przejscia przez klucze scen. main sklada zaleznosci. Brak cykli.
+- domain: czysty TS, bez DOM, storage, zegara systemowego i losowosci niekontrolowanej. application zalezy od domain; adaptery i sceny korzystaja z publicznych API application/domain, nigdy odwrotnie. main sklada zaleznosci. Brak cykli.
 - Stan sesji jest jedynym zrodlem prawdy; render odczytuje snapshot i nie mutuje domeny. Wejscie przeklada sie na komendy gracza. Zdarzenia domenowe uruchamiaja audio/UI. Zapis rekordow przez port storage.
 - Staly krok symulacji 1/60 s, akumulator czasu, ograniczenie nadrabiania do 5 tickow na klatke; po pauzie wyzeruj akumulator. Ruch i zegar liczone w tickach. Testowalne funkcje bez realnego czasu. Renderowanie niezalezne od symulacji.
 - Typy: PlayerId, PlayerState, LevelDefinition, BuildSlot, InputCommand, GameState, GameEvent. Stan sesji: menu/playing/paused/levelComplete/gameComplete. Nie dopuszczaj nielegalnych przejsc.
@@ -133,7 +133,7 @@ tests/{unit,integration,architecture,e2e}/
 - Canvas testuj przez rzeczywiste wejscie, screenshoty i obserwowalny HUD (DOM lub read-only snapshot wylacznie w buildzie testowym). Bez arbitralnych sleep; oczekuj warunkow. Testy nie moga zalezec od internetu.
 
 ### Architektoniczne (dependency-cruiser + testy statyczne)
-- Zakaz zaleznosci domain -> application/adapters/scenes/Phaser/DOM/storage; application -> adapters/scenes/Phaser.
+- Zakaz zaleznosci domain -> application/adapters/scenes/DOM/storage; application -> adapters/scenes.
 - Zakaz cykli, importow z testow do produkcji, importow prywatnych modulow z pominieciem publicznych API i niejawnych zaleznosci npm.
 - Sprawdz AST domeny pod katem Date.now, Math.random, window, document, localStorage, fetch i timerow; zabron bezposrednich wywolan w domenie.
 - Test builda: brak backendu, brak wymaganych zewnetrznych URL i poprawne sciezki wzgledne. Nie traktuj samego typecheck jako testu architektury.

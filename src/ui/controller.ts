@@ -267,9 +267,8 @@ export function createInterface(
       });
     }
   }
-  const bindInput = (keyboard: Parameters<typeof attachBrowserInput>[0]) =>
+  const bindInput = () =>
     attachBrowserInput(
-      keyboard,
       hub,
       () => screen === "play",
       () => pause(),

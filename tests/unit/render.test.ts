@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { describe, it, expect } from "vitest";
 import {
+  GameStage,
   paintCells,
   paintSite,
-  SiteAnimation,
   titlePanorama,
 } from "../../src/adapters/art";
 import { GameSession } from "../../src/application";
@@ -16,37 +16,13 @@ import { createPaper, fingerprint } from "../helpers/paper";
 
 const crew: CrewAppearance = ["blue", "gold"];
 
-/** The frame composition of the game screen, layer by layer. */
+/** The production frame composition drawn on a software paper. */
 class Screen {
   readonly frame = createPaper();
-  private readonly background = createPaper();
-  private readonly night = createPaper();
-  private readonly construction = createPaper();
-  private level: LevelDefinition | undefined;
-  private painted: GameState | undefined;
-  private animation = new SiteAnimation();
-
-  /** Repaints the cached layers that the new state invalidates. */
-  private refresh(level: LevelDefinition, state: GameState) {
-    const levelChanged = this.level !== level;
-    if (levelChanged) {
-      paintSite(this.background.paper, level, state.levelIndex);
-      paintSite(this.night.paper, level, state.levelIndex, true);
-      this.animation = new SiteAnimation();
-      this.level = level;
-    }
-    const preview = state.planPreviewTicks > 0;
-    const previousPreview = (this.painted?.planPreviewTicks ?? 0) > 0;
-    if (
-      levelChanged ||
-      this.painted?.filled !== state.filled ||
-      previousPreview !== preview
-    ) {
-      const paper = this.construction.paper;
-      paper.clearRect(0, 0, 320, 240);
-      paintCells(paper, level, state.filled, preview);
-    }
-  }
+  private readonly stage = new GameStage(() => {
+    const { paper, layer } = createPaper();
+    return { paper, image: layer };
+  });
 
   paint(
     level: LevelDefinition,
@@ -55,26 +31,13 @@ class Screen {
     appearances: CrewAppearance,
     backdrop = true,
   ) {
-    this.refresh(level, state);
     const paper = this.frame.paper;
-    if (!backdrop) paper.clearRect(0, 0, 320, 240);
+    if (backdrop) this.stage.paint(paper, level, state, events, appearances);
     else {
-      const blend = nightBlend(state.ticks);
-      paper.drawImage(
-        blend === 1 ? this.night.layer : this.background.layer,
-        0,
-        0,
-      );
-      if (blend > 0 && blend < 1) {
-        paper.save();
-        paper.globalAlpha = blend;
-        paper.drawImage(this.night.layer, 0, 0);
-        paper.restore();
-      }
-      paper.drawImage(this.construction.layer, 0, 0);
+      this.stage.refresh(level, state);
+      paper.clearRect(0, 0, 320, 240);
+      this.stage.animate(paper, level, state, events, appearances);
     }
-    this.animation.paint(paper, level, state, events, appearances);
-    this.painted = state;
     return this.frame.bitmap;
   }
 }

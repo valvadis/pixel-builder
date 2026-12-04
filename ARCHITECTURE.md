@@ -2,26 +2,26 @@
 
 ## Przepływ jednej klatki
 
-1. `src/main.ts` tworzy magazyn preferencji, adapter wejścia, sesję z listą pięciu misji i interfejs. Przekazuje funkcję klatki do Phasera.
-2. Scena Boot wywołuje ją w każdej klatce. Adapter scala zdarzenia wtyczki Phaser KeyboardPlugin ze stanem padów z Gamepad API. Zwraca parę komend zawierających dwie osie, zbocze oraz bieżący stan tego samego przycisku akcji. Menu dostaje osobno ruch fokusu, potwierdzenie, powrót i pauzę.
+1. `src/main.ts` tworzy magazyn preferencji, adapter wejścia, sesję z listą pięciu misji i interfejs. Przekazuje funkcję klatki do pętli `requestAnimationFrame`.
+2. Pętla w `src/scenes` wywołuje ją w każdej klatce. Adapter scala natywne zdarzenia klawiatury ze stanem padów z Gamepad API. Zwraca parę komend zawierających dwie osie, zbocze oraz bieżący stan tego samego przycisku akcji. Menu dostaje osobno ruch fokusu, potwierdzenie, powrót i pauzę.
 3. `GameSession.advance` buforuje zbocza do najbliższego ticka. Akumulator pracuje w kroku 1/60 s, wykonując do pięciu ticków na klatkę. Pauza zeruje akumulator i oczekujące akcje. Wznowienie zachowuje stan muru i obu postaci.
 4. Czysta funkcja `playTick` oblicza pozycje obu postaci, rozstrzyga akcje w kolejności P1/P2 i zwraca nowy stan oraz zdarzenia. Współrzędne gracza wskazują środek pod stopami. Odległość do cegły mierzy się od punktu osiem pikseli powyżej stóp.
-5. Sceny Phaser i polski HUD czytają snapshot. Zdarzenia uruchamiają lokalne dźwięki i animację montażu. Położenie postaci w testach E2E można obserwować na obrazie rysowanym przez Phaser. Dwa opisy dostępności informują czytniki ekranu, czy budowniczowie niosą cegłę.
+5. Pętla rysująca na jednym płótnie Canvas 2D 320 × 240 i polski HUD czytają snapshot. Zdarzenia uruchamiają lokalne dźwięki i animację montażu. Położenie postaci w testach E2E można obserwować na obrazie rysowanym na płótnie. Dwa opisy dostępności informują czytniki ekranu, czy budowniczowie niosą cegłę.
 
 ## Granice odpowiedzialności
 
-| Katalog                                  | Odpowiedzialność                                                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `src/domain`                             | Typy, fizyka kafelkowa, zasięg, dostępne pola, montaż, demontaż i gotowość do ewakuacji              |
-| `src/application`                        | Stan sesji, stały krok symulacji, uruchomienie i zakończenie wybranej misji, pauza i ewakuacja       |
-| `src/levels`                             | Pięć niezależnych map JSON, walidacja wejścia i osiągalności                                         |
-| `src/adapters/input`                     | Klawisze, remap, próbki padów, sesje połączeń, repeat, blur i ukrycie karty                          |
-| `src/adapters/storage`                   | Port `PreferencesStore`, walidacja trwałego zapisu i obsługa niedostępnego storage                   |
-| `src/adapters/art`, `src/adapters/audio` | Oryginalny pixel art, animacja, lokalne próbki WAV i odtwarzanie przez Phaser                        |
-| `src/scenes`                             | Boot, Menu, Game, Results. Inicjalizacja, tekstury Canvas 320×240, wybór widocznej sceny przez klucz |
-| `src/ui`                                 | HUD, opisy dla czytników ekranu, fokus, menu i obsługa Fullscreen API                                |
+| Katalog                                  | Odpowiedzialność                                                                                          |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `src/domain`                             | Typy, fizyka kafelkowa, zasięg, dostępne pola, montaż, demontaż i gotowość do ewakuacji                   |
+| `src/application`                        | Stan sesji, stały krok symulacji, uruchomienie i zakończenie wybranej misji, pauza i ewakuacja            |
+| `src/levels`                             | Pięć niezależnych map JSON, walidacja wejścia i osiągalności                                              |
+| `src/adapters/input`                     | Klawisze, remap, próbki padów, sesje połączeń, repeat, blur i ukrycie karty                               |
+| `src/adapters/storage`                   | Port `PreferencesStore`, walidacja trwałego zapisu i obsługa niedostępnego storage                        |
+| `src/adapters/art`, `src/adapters/audio` | Oryginalny pixel art i animacja Canvas 2D oraz dźwięk syntetyzowany lokalnie i odtwarzany przez Web Audio |
+| `src/scenes`                             | Pętla klatek, jedno płótno Canvas 320×240, wybór rysowanego ekranu (menu, gra, wyniki)                    |
+| `src/ui`                                 | HUD, opisy dla czytników ekranu, fokus, menu i obsługa Fullscreen API                                     |
 
-Domena używa wyłącznie danych wejściowych. Osobna konfiguracja TypeScript kompiluje rdzeń z biblioteką ES2022. Systemowy zegar, storage, Gamepad API i Phaser pozostają poza tym obszarem. `GameSession` jest właścicielem stanu misji. Sceny nie utrzymują osobnej fizyki. Oddzielny stan prezentacji obejmuje fokus, ustawienia, animacje i wybór panelu.
+Domena używa wyłącznie danych wejściowych. Osobna konfiguracja TypeScript kompiluje rdzeń z biblioteką ES2022. Systemowy zegar, storage, Gamepad API i płótno pozostają poza tym obszarem. `GameSession` jest właścicielem stanu misji. Sceny nie utrzymują osobnej fizyki. Oddzielny stan prezentacji obejmuje fokus, ustawienia, animacje i wybór panelu.
 
 Kontroler menu przechowuje wybór roboczy i zatwierdzony, aby anulowanie przywracało poprzednią budowlę. Lista pochodzi z definicji map dostępnych w sesji. `GameSession.start` sprawdza indeks i inicjalizuje wybraną misję. Każda z pięciu misji przechodzi po zakończeniu lotu w fazę `levelComplete`. Nad tłem sceny Results interfejs pokazuje „Gratulacje!”, nazwę budowli i jeden zielony ✓. Dopiero jego aktywacja klawiszem Enter lub przyciskiem A przywraca fazę `menu` i ekran główny. Przydziały podłączonych padów do graczy zachowuje adapter wejścia, więc na kolejną budowę można ruszyć w tym samym składzie.
 

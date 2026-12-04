@@ -1,4 +1,3 @@
-import type Phaser from "phaser";
 import { type GamepadProvider, InputHub } from "./hub";
 
 export const browserPads: GamepadProvider = () => {
@@ -13,18 +12,13 @@ export const browserPads: GamepadProvider = () => {
 };
 
 export function attachBrowserInput(
-  keyboard: Phaser.Input.Keyboard.KeyboardPlugin,
   hub: InputHub,
   playing: () => boolean,
   onBlur: () => void,
 ): () => void {
   const events = new AbortController();
   const options = { signal: events.signal };
-  // Phaser may revisit queued native events while processing a burst in one frame.
-  const seen = new WeakSet<KeyboardEvent>();
   const onDown = (event: KeyboardEvent) => {
-    if (seen.has(event)) return;
-    seen.add(event);
     if (
       event.altKey ||
       event.ctrlKey ||
@@ -51,12 +45,10 @@ export function attachBrowserInput(
     hub.keyDown(event.code, event.repeat);
   };
   const onUp = (event: KeyboardEvent) => {
-    if (seen.has(event)) return;
-    seen.add(event);
     hub.keyUp(event.code);
   };
-  keyboard.on("keydown", onDown);
-  keyboard.on("keyup", onUp);
+  window.addEventListener("keydown", onDown, options);
+  window.addEventListener("keyup", onUp, options);
   const blur = () => {
     hub.clear();
     onBlur();
@@ -74,9 +66,5 @@ export function attachBrowserInput(
     (event) => hub.disconnect(event.gamepad.index),
     options,
   );
-  return () => {
-    keyboard.off("keydown", onDown);
-    keyboard.off("keyup", onUp);
-    events.abort();
-  };
+  return () => events.abort();
 }

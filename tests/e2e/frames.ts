@@ -7,7 +7,7 @@ declare global {
 }
 
 /** Deliver normal RAF callbacks at exactly 60 Hz. The tested game still runs
- * its Phaser loop, polls devices, simulates and draws every requested frame. */
+ * its frame loop, polls devices, simulates and draws every requested frame. */
 export async function installFrames(page: Page) {
   await page.addInitScript(() => {
     let time = 0;

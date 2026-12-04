@@ -1,17 +1,6 @@
-import Phaser from "phaser";
-import {
-  paintSite,
-  paintCells,
-  SiteAnimation,
-  titlePanorama,
-} from "../adapters/art";
-import { createAudio, type Audio } from "../adapters/audio";
-import {
-  nightBlend,
-  type GameEvent,
-  type GameState,
-  type LevelDefinition,
-} from "../domain";
+import { GameStage, titlePanorama, type Layer } from "../adapters/art";
+import { createAudio } from "../adapters/audio";
+import type { GameEvent, GameState, LevelDefinition } from "../domain";
 import type { CrewAppearance } from "../config";
 
 export interface FrameView {
@@ -24,165 +13,83 @@ export interface FrameView {
   appearances: CrewAppearance;
 }
 
+function layer(): Layer {
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = 240;
+  const paper = canvas.getContext("2d");
+  if (!paper) throw new Error("Brak obsługi Canvas 2D");
+  return { paper, image: canvas };
+}
+
+/** Runs the 60 Hz loop on one 320 × 240 canvas. Every frame first samples the
+ * inputs and advances the simulation, then draws, then plays new sounds. */
 export function createGame(
   parent: HTMLElement,
   frame: (deltaMs: number) => FrameView,
-  bindInput: (keyboard: Phaser.Input.Keyboard.KeyboardPlugin) => () => void,
-): Phaser.Game {
-  let view: FrameView | undefined;
-  class Boot extends Phaser.Scene {
-    private audio!: Audio;
+  bindInput: () => () => void,
+): () => void {
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = 240;
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+  canvas.style.imageRendering = "pixelated";
+  const screen = canvas.getContext("2d", { alpha: false });
+  if (!screen) throw new Error("Brak obsługi Canvas 2D");
+  screen.imageSmoothingEnabled = false;
+  screen.fillStyle = "#1D2B53";
+  screen.fillRect(0, 0, 320, 240);
+  parent.append(canvas);
 
-    constructor() {
-      super("Boot");
+  const panoramas = new Map<boolean, Layer>();
+  const panorama = (finished: boolean) => {
+    let art = panoramas.get(finished);
+    if (!art) {
+      art = layer();
+      titlePanorama(art.paper, finished);
+      panoramas.set(finished, art);
     }
-    init() {
-      if (this.input.keyboard)
-        this.events.once(
-          Phaser.Scenes.Events.SHUTDOWN,
-          bindInput(this.input.keyboard),
+    return art.image;
+  };
+  const game = layer();
+  const stage = new GameStage(() => layer());
+  const unbind = bindInput();
+  const audio = createAudio();
+
+  let shown: CanvasImageSource | undefined;
+  const show = (image: CanvasImageSource, changed = false) => {
+    if (shown === image && !changed) return;
+    screen.drawImage(image, 0, 0);
+    shown = image;
+  };
+
+  let last: number | undefined;
+  let request = 0;
+  const tick = (time: number) => {
+    request = requestAnimationFrame(tick);
+    const view = frame(last === undefined ? 0 : Math.max(0, time - last));
+    last = time;
+    if (view.screen === "game") {
+      const repaint = !stage.current(view.level, view.state);
+      if (repaint)
+        stage.paint(
+          game.paper,
+          view.level,
+          view.state,
+          view.events,
+          view.appearances,
         );
-    }
-    create() {
-      this.audio = createAudio();
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-        this.audio.dispose(),
-      );
-      // All three canvases stay ready. Switching visibility never consumes an input frame.
-      this.scene.launch("Menu");
-      this.scene.launch("Game");
-      this.scene.launch("Results");
-      // Phaser updates from top to bottom. Sample both inputs before drawing this frame.
-      this.scene.bringToTop();
-    }
-    update(_time: number, delta: number) {
-      view = frame(delta);
-      this.scene.setVisible(view.screen === "menu", "Menu");
-      this.scene.setVisible(view.screen === "game", "Game");
-      this.scene.setVisible(view.screen === "results", "Results");
-      this.audio.update(view.events, view.muted, view.music);
-    }
-  }
+      show(game.image, repaint);
+    } else show(panorama(view.screen === "results"));
+    audio.update(view.events, view.muted, view.music);
+  };
+  request = requestAnimationFrame(tick);
 
-  function surface(scene: Phaser.Scene, key: string) {
-    const texture = scene.textures.createCanvas(key, 320, 240);
-    if (!texture) throw new Error("Nie udało się utworzyć tekstury " + key);
-    scene.add.image(0, 0, key).setOrigin(0);
-    return texture;
-  }
-  class Menu extends Phaser.Scene {
-    constructor() {
-      super("Menu");
-    }
-    create() {
-      const texture = surface(this, "sunset");
-      titlePanorama(texture.context);
-      texture.refresh();
-    }
-  }
-  class Results extends Phaser.Scene {
-    constructor() {
-      super("Results");
-    }
-    create() {
-      const texture = surface(this, "celebration");
-      titlePanorama(texture.context, true);
-      texture.refresh();
-      this.scene.setVisible(false);
-    }
-  }
-  class Game extends Phaser.Scene {
-    private texture!: Phaser.Textures.CanvasTexture;
-    private readonly background = document.createElement("canvas");
-    private readonly night = document.createElement("canvas");
-    private readonly construction = document.createElement("canvas");
-    private level: LevelDefinition | undefined;
-    private painted: GameState | undefined;
-    private animation = new SiteAnimation();
-
-    constructor() {
-      super("Game");
-    }
-    create() {
-      this.texture = surface(this, "construction");
-      for (const layer of [this.background, this.night, this.construction]) {
-        layer.width = 320;
-        layer.height = 240;
-      }
-      this.scene.setVisible(false);
-    }
-    update() {
-      if (!view || view.screen !== "game") return;
-      const levelChanged = this.level !== view.level;
-      if (!levelChanged && this.painted === view.state) return;
-      if (levelChanged) {
-        const paper = this.background.getContext("2d");
-        const night = this.night.getContext("2d");
-        if (!paper || !night) throw new Error("Brak obsługi Canvas 2D");
-        paintSite(paper, view.level, view.state.levelIndex);
-        paintSite(night, view.level, view.state.levelIndex, true);
-        this.animation = new SiteAnimation();
-        this.level = view.level;
-      }
-      const preview = view.state.planPreviewTicks > 0;
-      const previousPreview = (this.painted?.planPreviewTicks ?? 0) > 0;
-      if (
-        levelChanged ||
-        this.painted?.filled !== view.state.filled ||
-        previousPreview !== preview
-      ) {
-        const paper = this.construction.getContext("2d");
-        if (!paper) throw new Error("Brak obsługi Canvas 2D");
-        paper.clearRect(
-          0,
-          0,
-          this.construction.width,
-          this.construction.height,
-        );
-        paintCells(paper, view.level, view.state.filled, preview);
-      }
-      const paper = this.texture.context;
-      const blend = nightBlend(view.state.ticks);
-      paper.drawImage(blend === 1 ? this.night : this.background, 0, 0);
-      if (blend > 0 && blend < 1) {
-        paper.save();
-        paper.globalAlpha = blend;
-        paper.drawImage(this.night, 0, 0);
-        paper.restore();
-      }
-      paper.drawImage(this.construction, 0, 0);
-      this.animation.paint(
-        paper,
-        view.level,
-        view.state,
-        view.events,
-        view.appearances,
-      );
-      this.texture.refresh();
-      this.painted = view.state;
-    }
-  }
-  return new Phaser.Game({
-    type: Phaser.CANVAS,
-    parent,
-    width: 320,
-    height: 240,
-    backgroundColor: "#1D2B53",
-    pixelArt: true,
-    antialias: false,
-    roundPixels: true,
-    banner: false,
-    audio: { noAudio: true },
-    fps: { target: 60, smoothStep: false },
-    input: { keyboard: true, mouse: false, touch: false, gamepad: false },
-    scale: { mode: Phaser.Scale.NONE },
-    scene: [Boot, Menu, Game, Results],
-    callbacks: {
-      postBoot(game) {
-        game.canvas.style.width = "100%";
-        game.canvas.style.height = "100%";
-        game.canvas.style.imageRendering = "pixelated";
-      },
-    },
-  });
+  return () => {
+    cancelAnimationFrame(request);
+    unbind();
+    audio.dispose();
+    canvas.remove();
+  };
 }
