@@ -1,0 +1,8 @@
+dist
+node_modules
+coverage
+test-results
+playwright-report
+.idea
+package-lock.json
+SPEC.md

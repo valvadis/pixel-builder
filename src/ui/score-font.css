@@ -1,0 +1,16 @@
+@font-face {
+  font-family: "Builder Score";
+  src: url("./assets/score.woff") format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0020, U+002F-003A;
+}
+
+#hud #progress {
+  font:
+    700 calc(8 * var(--u)) / 1.25 "Builder Score",
+    monospace;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
