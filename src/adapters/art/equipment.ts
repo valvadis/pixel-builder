@@ -4,7 +4,8 @@ import {
   PALLET_LIFT,
   PALLET_WARNING,
   pranksterPose,
-  type GameState,
+  type Ladder,
+  type LadderState,
   type LevelDefinition,
   type PalletState,
   type PranksterState,
@@ -18,11 +19,11 @@ const cap = "#B990DF";
 
 export function paintLadder(
   p: Paper,
-  level: LevelDefinition,
-  ladder: GameState["ladder"],
+  rail: Pick<Ladder, "top" | "bottom">,
+  ladder: LadderState,
 ) {
   const { x, heldBy } = ladder;
-  const { top, bottom } = level.ladder;
+  const { top, bottom } = rail;
   for (const rail of [x - 5, x + 3]) {
     rect(p, rail, top - 2, 2, bottom - top, ink.brick);
     rect(p, rail, top - 2, 1, bottom - top, ink.gold);

@@ -11,7 +11,6 @@ const paths = {
   expand: "M1 1h6v2H3v4H1z M9 1h6v6h-2V3H9z M1 9h2v4h4v2H1z M13 9h2v6H9v-2h4z",
   people: "M3 2h4v4H3z M2 7h6v1h1v6H1V8h1z M10 3h4v4h-4z M10 8h4v1h1v5h-5z",
   brick: "M1 3h14v4H1z M1 8h6v4H1z M8 8h7v4H8z",
-  pad: "M3 4h10v1h1v2h1v5h-1v1h-2v-1h-1v-2H5v2H4v1H2v-1H1V7h1V5h1z M4 5v1H3v2h1v1h1V8h1V6H5V5z M10 7v1h1V7z M12 6v1h1V6z",
   key: "M1 3h14v10H1z M3 5v2h2V5z M7 5v2h2V5z M11 5v2h2V5z M4 9v2h8V9z",
   target:
     "M6 1h4v2h3v3h2v4h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3z M6 4v1H5v1H4v4h1v1h1v1h4v-1h1v-1h1V6h-1V5h-1V4z M7 7h2v2H7z",

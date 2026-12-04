@@ -14,6 +14,7 @@ import {
 import type { FrameView } from "../scenes";
 import { APPEARANCES, BOARD } from "../config";
 import { screenHTML, type Screen } from "./screen";
+import { MANUAL_PAGE_COUNT } from "./manual";
 import { updateHud } from "./hud";
 
 export function createInterface(
@@ -36,6 +37,7 @@ export function createInterface(
   let lastToast = 0;
   let selectedLevelIndex = 0;
   let pendingLevelIndex = 0;
+  let manualPage = 0;
   function resize() {
     const portWidth = window.innerWidth,
       portHeight = window.innerHeight;
@@ -68,7 +70,7 @@ export function createInterface(
   }
   function buttons() {
     return Array.from(
-      ui.querySelectorAll<HTMLButtonElement>("button[data-id]"),
+      ui.querySelectorAll<HTMLButtonElement>("button[data-id]:not(:disabled)"),
     );
   }
   function defaultButton(options: HTMLButtonElement[]) {
@@ -99,6 +101,7 @@ export function createInterface(
       levels: session.levels,
       selectedLevelIndex:
         screen === "levels" ? pendingLevelIndex : selectedLevelIndex,
+      manualPage,
       notice: screen === "join" ? crewNotice() : notice,
     });
     if (screen === "levels" || screen === "settings" || screen === "keys") {
@@ -125,6 +128,12 @@ export function createInterface(
     toast.textContent = "";
     draw(focus);
   }
+  function turnPage(direction: -1 | 1) {
+    const next = manualPage + direction;
+    if (next < 0 || next >= MANUAL_PAGE_COUNT) return;
+    manualPage = next;
+    draw(direction === 1 ? "manual-next" : "manual-prev");
+  }
   function pause(disconnectedSeat?: Seat) {
     if (screen === "play") {
       session.pause();
@@ -142,6 +151,7 @@ export function createInterface(
       go("settings", "", screen);
     else if (screen === "keys") go(keysFrom, "", "keys");
     else if (screen === "settings") go("home");
+    else if (screen === "manual") go("home", "", "manual");
     else if (screen === "levels") go("join", "", "levels");
     else if (screen === "pause") go("join", "", "interrupt");
     else if (screen === "join") {
@@ -165,6 +175,11 @@ export function createInterface(
     } else if (id === "select-level") {
       selectedLevelIndex = pendingLevelIndex;
       go("join", "", "start");
+    } else if (id === "manual") {
+      manualPage = 0;
+      go("manual");
+    } else if (id === "manual-prev" || id === "manual-next") {
+      turnPage(id === "manual-next" ? 1 : -1);
     } else if (id === "settings") go("settings");
     else if (id === "keys") {
       keysFrom = screen === "join" ? "join" : "settings";
@@ -310,7 +325,12 @@ export function createInterface(
     } else if (!hub.capturing) {
       if (input.back) back();
       else if (session.state.phase === "paused" && input.pause) back();
-      else if (input.nav) {
+      else if (
+        screen === "manual" &&
+        (input.nav === "left" || input.nav === "right")
+      ) {
+        turnPage(input.nav === "right" ? 1 : -1);
+      } else if (input.nav) {
         const items = buttons(),
           idx = items.indexOf(document.activeElement as HTMLButtonElement);
         const offset = input.nav === "down" || input.nav === "right" ? 1 : -1;

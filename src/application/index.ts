@@ -68,7 +68,7 @@ export class GameSession {
     this.accumulator = 0;
     this.actions = [false, false];
   }
-  private load(index: number, phase: Phase = "playing", crew: CrewSize = 2) {
+  private load(index: number, phase: Phase, crew: CrewSize = 2) {
     this.clearFrame();
     this.snapshot = initial(this.campaign[index], index, phase, crew);
   }

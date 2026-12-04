@@ -6,9 +6,11 @@ import type { Settings } from "../adapters/storage";
 import { icon, type Icon } from "./icons";
 import { medalIcon } from "./medals";
 import { formatDuration } from "./duration";
+import { manualHTML } from "./manual";
 
 export type Screen =
   | "home"
+  | "manual"
   | "join"
   | "levels"
   | "settings"
@@ -26,10 +28,11 @@ type Options = {
   level: LevelDefinition;
   levels: readonly LevelDefinition[];
   selectedLevelIndex: number;
+  manualPage: number;
   notice: string;
 };
-const btn = (id: string, label: string, symbol?: Icon, hint = "") =>
-  `<button class="choice" data-id="${id}">${symbol ? icon(symbol) : ""}<span>${label}</span>${hint ? `<kbd>${hint}</kbd>` : ""}</button>`;
+const btn = (id: string, label: string, symbol: Icon, hint = "") =>
+  `<button class="choice" data-id="${id}">${icon(symbol)}<span>${label}</span>${hint ? `<kbd>${hint}</kbd>` : ""}</button>`;
 const labels = {
   left: "W lewo",
   right: "W prawo",
@@ -57,7 +60,9 @@ export function screenHTML(o: Options): string {
   switch (screen) {
     case "home":
       return `<div class="titleblock"><h1><img alt="Pixel Builders" src="./title.png"></h1></div>
- <nav class="homemenu">${btn("play", "Graj", "play", pad ? "A" : "ENTER")}${btn("settings", "Ustawienia", "gear")}</nav>`;
+ <nav class="homemenu">${btn("play", "Graj", "play", pad ? "A" : "ENTER")}${btn("settings", "Ustawienia", "gear")}${btn("manual", "Instrukcja", "brick")}</nav>`;
+    case "manual":
+      return manualHTML(o.manualPage, hub.bindings, o.levels, hub.lastDevice);
     case "join": {
       const paused = state.phase === "paused";
       const seats = ([0, 1] as const).slice(0, settings.crew).map((i) => {

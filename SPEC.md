@@ -23,10 +23,10 @@ Poniższe wymagania mają pierwszeństwo wobec pierwotnych zapisów v2.0 dotycz�
 - Esc podczas gry lub Start na padzie zatrzymuje symulację i otwiera ekran ekipy. Umożliwia zmianę wyglądu, przypisania klawiszy i włączenie lub wyłączenie drugiego gracza. Zielony ✓ wznawia bieżącą misję z zachowanym postępem budowy. Automatyczna pauza otwiera ekran ekipy i wymaga decyzji o wznowieniu. Komunikat dotyczy rozłączenia kontrolera.
 - Czerwony × na ekranie ekipy w trakcie misji otwiera pytanie „Czy chcesz przerwać grę?”. Zielony ✓ zatwierdza wyjście do menu, a czerwony × wraca do ekipy. Aby zacząć dowolną planszę od nowa, zatwierdź wyjście i ponownie wybierz budowlę.
 - Na ekranie ekipy udostępnij pięć niezależnych misji. Domyślną budowlą jest City Hall. Wybrany wiersz wyróżnij obramowaniem i zachowaj osobny wygląd fokusu. Ekipa może wybrać dowolną z nich w każdej rozgrywce.
-- Po zakończeniu animacji odlotu śmigłowca pokaż medal, a obok niego jednym krojem pisma „Gratulacje!”, nazwę ukończonej budowli i czas tej misji. Zachowaj jeden zielony ✓. Ekran czeka na potwierdzenie przez Enter lub A na padzie. Dopiero wtedy wróć do menu głównego z pozycjami „Graj” i „Ustawienia”. Podłączone pady zachowują przypisania. Ten sam przebieg obowiązuje również po Memorial Building.
+- Po zakończeniu animacji odlotu śmigłowca pokaż medal, a obok niego jednym krojem pisma „Gratulacje!”, nazwę ukończonej budowli i czas tej misji. Zachowaj jeden zielony ✓. Ekran czeka na potwierdzenie przez Enter lub A na padzie. Dopiero wtedy wróć do menu głównego z pozycjami „Graj”, „Ustawienia” i „Instrukcja”. Podłączone pady zachowują przypisania. Ten sam przebieg obowiązuje również po Memorial Building.
 - Sesja ma wspólną fazę `levelComplete` dla wszystkich misji. Scena Results stanowi tło komunikatu o ukończeniu. Potwierdzenie przywraca fazę `menu`. Każdą nową misję gracz wybiera z ekranu ekipy.
 - Parę akcji zatwierdzenia i powrotu pokaż jako dwa małe przyciski obok siebie, z odstępem, zielonym znakiem ✓ i czerwonym ×. Zachowaj dostępne nazwy, widoczny fokus, obsługę klawiatury i padów.
-- Menu główne zawiera dwie pozycje, „Graj” i „Ustawienia”. Usuń ekran instrukcji, hasło „Razem zbudujcie miasto” i podpis o liczbie padów oraz wspólnej klawiaturze.
+- Menu główne zawiera „Graj”, „Ustawienia” i „Instrukcja”. Instrukcja ma pięć ekranów z celem gry, aktualnymi klawiszami i obsługą pada, budowaniem i drabiną, przeszkodami oraz listą pięciu budowli. Dodaj ilustracje i krótkie animacje zgodne z ustawieniem ograniczonego ruchu. Strony zmieniaj strzałkami, krzyżakiem lub przyciskami nawigacji. Zachowaj powrót klawiszem Esc i przyciskiem B.
 - Sprawdź ukończenie pięciu map przez rzeczywiste komendy, w tym montaż na obu rzędach, korektę błędu poza obrysem, zgodność muru i wspólny odlot. Sprawdź oczekiwanie na potwierdzenie ukończenia, powrót do menu, ponowny wybór misji, anulowanie wyboru i zachowanie przypisań padów. Zachowaj testy zapisu ustawień, skalowania i obsługi dwóch padów.
 
 ## 1. Cel i zakres
@@ -149,10 +149,10 @@ tests/{unit,integration,architecture,e2e}/
 Dwie osoby na fizycznej klawiaturze: 15 minut gry, ghosting, czytelnosc, wygoda klawiszy, tempo i frajda. Udokumentuj wynik lub oznacz jako niewykonane. Test na docelowym MyDevil wymaga dostepu wlasciciela; nie deklaruj go bez wykonania.
 
 ## 9. Skrypty i CI
-W package.json zapewnij: dev, build, preview, lint, format:check, typecheck, test:unit, test:integration, test:coverage, test:architecture, test:e2e, check. check uruchamia lint, format, typecheck, testy jednostkowe/integracyjne z pokryciem, architekture, build i E2E. CI (np. GitHub Actions) uruchamia npm ci, instaluje przegladarki Playwright i npm run check; archiwizuje raporty i screenshoty awarii. Brak pomijanych testow bez uzasadnienia. README opisuje wszystkie komendy.
+W package.json zapewnij: dev, build, preview, lint, format:check, typecheck, test:unit, test:integration, test:coverage, test:architecture, test:e2e, check. check uruchamia lint, format, typecheck, testy jednostkowe/integracyjne z pokryciem, architekture, build i E2E. CI (np. GitHub Actions) uruchamia npm ci, instaluje przegladarki Playwright i npm run check; archiwizuje raporty i screenshoty awarii. Brak pomijanych testow bez uzasadnienia. README opisuje podstawowe komendy uruchomienia, budowania i testów.
 
 ## 10. Wdrozenie
-Vite base: './', zasoby lokalne, brak routingu wymagajacego rewrite. npm ci && npm run build; wgraj zawartosc dist/ do katalogu publicznego domeny/subdomeny MyDevil przez SFTP/SSH. HTTPS konfiguruje wlasciciel hostingu. Nie wymagaj Node.js na hostingu. Zweryfikuj lokalnie serwowanie z katalogu glownego i podkatalogu. README zawiera instrukcje, bez wymyslania danych dostepowych.
+Vite base: './', zasoby lokalne, brak routingu wymagajacego rewrite. npm ci && npm run build; wgraj zawartosc dist/ do katalogu publicznego domeny/subdomeny MyDevil przez SFTP/SSH. HTTPS konfiguruje wlasciciel hostingu. Nie wymagaj Node.js na hostingu. Zweryfikuj lokalnie serwowanie z katalogu glownego i podkatalogu.
 
 ## 11. Etapy implementacji
 1. Szkielet, narzedzia, reguly architektury i testy domeny.

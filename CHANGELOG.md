@@ -1,5 +1,10 @@
 # Historia zmian
 
+## Instrukcja w menu
+
+- Dodano pięć stron z zasadami gry, aktualnym sterowaniem, przeszkodami i miniaturami budowli.
+- Skrócono README i usunięto nieużywaną grafikę oraz pozostałości po starszych wersjach interfejsu i audio.
+
 ## Ptaki na podestach
 
 - Ptaki odwiedzają końce kolejnych podestów i odlatują po podejściu budowniczego na tym samym piętrze.

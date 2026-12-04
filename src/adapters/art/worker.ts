@@ -102,14 +102,13 @@ export function worker(
   facing: number,
   stride: number,
   carrying: boolean,
-  scale = 1,
   climbing = false,
   material = posterBrick,
   gripping = false,
 ) {
   p.save();
   p.translate(Math.round(footX), Math.round(footY));
-  p.scale(facing * scale * 2, scale);
+  p.scale(facing * 2, 1);
   const { coat, hat, legs } = uniforms[appearance];
   const knee = climbing && stride === 1 ? -2 : 0;
   const backFoot = stride === 2 ? -4 : -2;

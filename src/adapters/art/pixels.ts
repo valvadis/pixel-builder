@@ -1,6 +1,5 @@
-/** The sixteen inks are shared by every backdrop, frame and sprite. */
+/** Inks shared by backdrops and sprites. */
 export const ink = {
-  black: "#000000",
   night: "#1D2B53",
   plum: "#7E2553",
   pine: "#008751",
@@ -75,8 +74,6 @@ const glyphs: Record<string, readonly string[]> = {
   L: ["100", "100", "100", "100", "111"],
   A: ["010", "101", "111", "101", "101"],
   N: ["1001", "1101", "1011", "1001", "1001"],
-  "1": ["010", "110", "010", "010", "111"],
-  "2": ["110", "001", "010", "100", "111"],
   H: ["101", "101", "111", "101", "101"],
 };
 

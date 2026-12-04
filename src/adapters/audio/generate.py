@@ -44,9 +44,6 @@ for title, notes in SCORES.items():
             samples.extend(struct.pack("<h", round(value * 10500)))
     write_wav(title, samples)
 
-# Three short woofs one third of a second apart.
-noise = random.Random(2600)
-
 # A distant roll warns the crew. The strike adds a short crack over the decay.
 for name, duration, strike in (("storm-warning", .54, False), ("lightning", .78, True)):
     thunder = bytearray()

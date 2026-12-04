@@ -231,7 +231,7 @@ export class SiteAnimation {
       z = level.evacuation;
     paintBirds(p, level, state.birds, ticks);
     paintPallet(p, state.hazards.pallet);
-    paintLadder(p, level, state.ladder);
+    paintLadder(p, level.ladder, state.ladder);
     paintPrankster(p, level, state.hazards.prankster);
     const center = (z.left + z.right) / 2;
     const pole = z.right + 4;
@@ -270,7 +270,6 @@ export class SiteAnimation {
         facing,
         pl.forcedFall ? 2 : moving ? Math.floor(ticks / 5) % 3 : 0,
         pl.carrying,
-        1,
         climbing,
         brickMaterial(level.id),
         gripping,

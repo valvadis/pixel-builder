@@ -17,7 +17,7 @@ export interface PadSample {
 
 /** null means API inaccessible; array holes are normal after a disconnect. */
 export type GamepadProvider = () => readonly (PadSample | null)[] | null;
-export type InputContext = "menu" | "join" | "playing" | "paused";
+type InputContext = "menu" | "join" | "playing" | "paused";
 type Direction = "left" | "right" | "up" | "down";
 type Buttons = Record<Direction | "action" | "back" | "start", boolean>;
 const seats = [0, 1] as const;
@@ -73,7 +73,7 @@ interface Capture {
   done: (error: string | null) => void;
 }
 
-export interface InputFrame {
+interface InputFrame {
   commands: [InputCommand, InputCommand];
   nav: Direction | null;
   confirm: boolean;

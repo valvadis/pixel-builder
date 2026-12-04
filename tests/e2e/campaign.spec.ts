@@ -425,9 +425,12 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
   await boot(page);
   await expect(stage(page)).toHaveAttribute("data-screen", "home");
   await expect(stage(page)).not.toContainText(
-    /rekord|instrukcja|razem zbudujcie miasto|wspólna klawiatura/i,
+    /rekord|razem zbudujcie miasto|wspólna klawiatura/i,
   );
-  await expect(stage(page).getByRole("button")).toHaveCount(2);
+  await expect(stage(page).getByRole("button")).toHaveCount(3);
+  await expect(
+    stage(page).getByRole("button", { name: "Instrukcja" }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });
 
