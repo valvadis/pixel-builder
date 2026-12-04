@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { BRICK_WIDTH } from "../../src/domain";
 import { levels } from "../../src/levels";
 import { installFrames } from "./frames";
 import {
@@ -32,7 +33,10 @@ async function site(page: Page) {
     await page.keyboard.press(key);
     await step(1);
   };
-  const walk = async (key: "ArrowLeft" | "ArrowRight", ticks: number) => {
+  const walk = async (
+    key: "ArrowLeft" | "ArrowRight" | "ArrowUp",
+    ticks: number,
+  ) => {
     await page.keyboard.down(key);
     await step(ticks);
     await page.keyboard.up(key);
@@ -95,7 +99,7 @@ test("dwie minuty prowadzą od dnia przez noc z powrotem do dnia, a pauza zatrzy
   await expect(page.getByRole("timer")).toHaveText("02:00");
 });
 
-test("ptaki przylatują, siadają na skraju i wzbijają się po podejściu budowniczego", async ({
+test("ptaki lądują na podeście i wzbijają się, gdy budowniczy wejdzie na ich piętro", async ({
   page,
 }) => {
   const { step, until, walk } = await site(page);
@@ -104,7 +108,8 @@ test("ptaki przylatują, siadają na skraju i wzbijają się po podejściu budow
     (await readPixels(page, { x, y, width, height })).filter(
       (color) => color === bird,
     ).length;
-  const perch = () => count(0, ground - 8, 30, 8);
+  const floor = level.platforms[0];
+  const perch = () => count(floor.left, floor.y - 8, 18, 8);
 
   await until(1079);
   expect(await count(0, 100, 320, ground - 100)).toBe(0);
@@ -114,15 +119,20 @@ test("ptaki przylatują, siadają na skraju i wzbijają się po podejściu budow
   await until(1208);
   const settled = await perch();
   expect(settled).toBeGreaterThan(4);
+  expect(await count(0, ground - 8, 320, 8)).toBe(0);
   await screenshot(page, "birds.png");
 
-  await walk("ArrowLeft", 6);
+  const beneath = floor.left + 6;
+  await walk("ArrowRight", (beneath - first.x) / 2);
+  await expectWorkerAt(page, 1, { x: beneath, y: ground });
   expect(await perch()).toBe(settled);
-  await walk("ArrowLeft", 1);
+  const movedLadder = level.ladder.x + BRICK_WIDTH;
+  await walk("ArrowRight", (movedLadder - beneath) / 2);
+  await walk("ArrowUp", (ground - floor.y) / 2);
+  await expectWorkerAt(page, 1, { x: movedLadder, y: floor.y });
   await step(12);
-  expect(await count(0, ground - 55, 30, 47)).toBeGreaterThan(0);
+  expect(await count(0, floor.y - 55, floor.left + 10, 47)).toBeGreaterThan(0);
   expect(await perch()).toBeLessThan(settled);
   await step(42);
   expect(await count(0, 100, 320, ground - 100)).toBe(0);
-  await expectWorkerAt(page, 1, { x: first.x - 14, y: ground });
 });

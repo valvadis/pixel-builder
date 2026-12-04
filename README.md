@@ -48,7 +48,7 @@ Trafienie paletą lub piorunem odbiera niesioną cegłę. Przez 1,5 sekundy od t
 
 ## Dzień, noc i ptaki
 
-Każda budowa zaczyna się za dnia. Po 45 sekundach tło stopniowo ciemnieje. Noc zaczyna się po minucie, a po dwóch minutach wraca dzień. Co jakiś czas dwa ptaki siadają przy krawędzi placu i zrywają się do lotu, gdy podejdzie budowniczy. Zmiany oświetlenia i ruch ptaków zatrzymują się podczas pauzy.
+Każda budowa zaczyna się za dnia. Po 45 sekundach tło stopniowo ciemnieje. Noc zaczyna się po minucie, a po dwóch minutach wraca dzień. Co jakiś czas dwa ptaki siadają na końcach podestów, zmieniając piętro i stronę przy kolejnych przylotach. Zrywają się do lotu, gdy podejdzie budowniczy na ich piętrze. Zmiany oświetlenia i ruch ptaków zatrzymują się podczas pauzy.
 
 ## Pięć budowli
 

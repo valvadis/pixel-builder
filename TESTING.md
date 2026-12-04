@@ -7,7 +7,7 @@
 | Weryfikacja                                                             | Wynik                                                                                                                                                                                                                                                                              |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ESLint, Prettier, TypeScript strict i osobna kompilacja rdzenia bez DOM | Przeszły                                                                                                                                                                                                                                                                           |
-| Vitest — jednostkowe                                                    | 124/124                                                                                                                                                                                                                                                                            |
+| Vitest — jednostkowe                                                    | 125/125                                                                                                                                                                                                                                                                            |
 | Vitest — integracyjne                                                   | 28/28                                                                                                                                                                                                                                                                              |
 | Vitest — architektoniczne                                               | 4/4                                                                                                                                                                                                                                                                                |
 | dependency-cruiser                                                      | 46 modułów, 111 zależności, 0 naruszeń                                                                                                                                                                                                                                             |
@@ -20,10 +20,10 @@ Pokrycie V8 obejmuje cały kod w `src/domain` i `src/application`. Pozostałe wa
 
 | Miara      | Próg |          Wynik |
 | ---------- | ---: | -------------: |
-| Linie      |  90% | 100% (957/957) |
-| Instrukcje |  90% | 100% (957/957) |
+| Linie      |  90% | 100% (962/962) |
+| Instrukcje |  90% | 100% (962/962) |
 | Funkcje    |  90% |   100% (53/53) |
-| Gałęzie    |  85% | 100% (429/429) |
+| Gałęzie    |  85% | 100% (431/431) |
 
 ## Co sprawdzono
 
@@ -32,7 +32,7 @@ Pokrycie V8 obejmuje cały kod w `src/domain` i `src/application`. Pozostałe wa
 - Testy integracyjne ukończyły każdą z pięciu plansz w pojedynkę i w parze. Playwright kończy wszystkie pięć misji z dwoma wirtualnymi padami. Oddzielny scenariusz przechodzi przez pięć portretów, wybiera jeden z nich i kończy misję solo mimo odłączenia kontrolera drugiego gracza. [Ukończone budowle](tests/e2e/visual/chromium/buildings.png)
 - W próbach złodzieja gracz schodzi na ziemię przed kradzieżą, a postać zawraca z bieżącej pozycji. Na pustym parterze złodziej może wyjąć cegłę spod drugiej. Scenariusz budowy sprawdza uzupełnienie dziury i rozpoznanie gotowego obrysu po kradzieży nadmiarowej cegły. Playwright porównuje sceny kradzieży i ucieczki bezpośrednio na płótnie i osobno sprawdza tekst licznika w HUD.
 - Testy psa sprawdzają pojawienie się od krawędzi placu, dostępność obu magazynów i przesunięcie drabiny, gdy budowniczy stoi na ziemi.
-- Playwright sprawdza pełne dwie minuty cyklu tła, płynny zmierzch i świt, zatrzymanie na pauzie oraz zachowanie kolorów cegły i wyglądu postaci w nocy. Ptaki przechodzą przez lot, odpoczynek i ucieczkę po podejściu budowniczego. [Plac nocą](tests/e2e/visual/chromium/night.png)
+- Playwright sprawdza pełne dwie minuty cyklu tła, płynny zmierzch i świt, zatrzymanie na pauzie oraz zachowanie kolorów cegły i wyglądu postaci w nocy. Test obserwuje przylot ptaków na podest, przejście budowniczego pod nimi i ich odlot po wejściu budowniczego na to samo piętro. [Plac nocą](tests/e2e/visual/chromium/night.png)
 - Testy palety obejmują ostrzeżenie, zakres dwóch pól, pionowy upadek budowniczego z miganiem i ponowną budowę po podniesieniu ładunku. Testy burzy sprawdzają odstęp pomiędzy błyskami, ostrzeżenie, ochronę niższych pięter, błysk całej planszy, pozycję w trakcie upadku i miganie.
 - Dwa rzeczywiste ukończenia City Hall potwierdzają wybór szybszego czasu i zachowanie go po odświeżeniu. Testy obejmują zatrzymanie zegara na pauzie i w trakcie odlotu, wcześniejsze medale bez czasu, reset nagród niezależny od ustawień oraz uszkodzony lub zablokowany zapis.
 - Testy sprawdzają obecność ikon przy wszystkich ustawieniach i przypisaniach klawiszy oraz brak reakcji menu na kliknięcie. Pozostałe próby sterowania obejmują klawiaturę, dwa pady i tryb mieszany, martwą strefę, nawigację, przechwytywanie i zapis własnego klawisza, przełączniki muzyki i efektów, odłączenie kontrolera i powrót z pauzy po utracie fokusu. W HUD widać liczby oraz nazwę budowli, a pauza po opuszczeniu okna otwiera ekran ekipy. Esc i Start otwierają ekran ekipy w trakcie misji. Testy zmieniają klawisz i przełączają drugiego gracza bez utraty budowy. Wznawiają grę po anulowaniu wyjścia i sprawdzają pusty plac po zatwierdzeniu wyjścia i ponownym starcie.

@@ -1,5 +1,9 @@
 # Historia zmian
 
+## Ptaki na podestach
+
+- Ptaki odwiedzają końce kolejnych podestów i odlatują po podejściu budowniczego na tym samym piętrze.
+
 ## Uproszczony HUD i pauza
 
 - Pasek budowy pokazuje nazwę planszy, czas i liczbę cegieł. Po utracie fokusu gra zatrzymuje się na ekranie ekipy.

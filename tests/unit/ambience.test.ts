@@ -50,10 +50,15 @@ describe("ptaki na placu", () => {
     expect(advance(1)).toEqual({
       phase: "arriving",
       side: -1,
+      floorIndex: 0,
       remaining: BIRD_ARRIVAL_TICKS,
     });
     expect(advance(BIRD_ARRIVAL_TICKS).phase).toBe("perched");
     const perched = game.state.birds;
+    expect(birdPerch(level, perched)).toEqual({
+      x: level.platforms[0].left + 5,
+      y: level.platforms[0].y,
+    });
     game.pause();
     game.advance(10000, NEUTRAL);
     expect(game.state.birds).toBe(perched);
@@ -62,30 +67,37 @@ describe("ptaki na placu", () => {
     expect(advance(BIRD_DEPARTURE_TICKS)).toMatchObject({
       phase: "away",
       side: 1,
+      floorIndex: 1,
     });
     expect(advance(game.state.birds.remaining)).toMatchObject({
       phase: "arriving",
       side: 1,
     });
     expect(advance(BIRD_ARRIVAL_TICKS).phase).toBe("perched");
+    expect(birdPerch(level, game.state.birds)).toEqual({
+      x: level.platforms[1].right - 5,
+      y: level.platforms[1].y,
+    });
     game.menu();
     game.start();
     expect(game.state.birds).toEqual(INITIAL_BIRDS);
   });
 
-  it("uciekają po podejściu dowolnego aktywnego budowniczego na ziemi", () => {
+  it("uciekają po podejściu dowolnego aktywnego budowniczego na tym samym piętrze", () => {
     const game = new GameSession(levels);
     game.start();
     for (const side of [-1, 1] as const) {
-      const perch = birdPerch(level, side);
+      const perch = birdPerch(level, { ...INITIAL_BIRDS, side })!;
       const [first, second] = game.state.players;
-      const x = perch.x - side * 18;
+      const start = { x: perch.x - side * 18, y: perch.y };
       const i = side === -1 ? 0 : 1;
       const state: GameState = {
         ...game.state,
         birds: { ...INITIAL_BIRDS, side, phase: "perched" },
         players:
-          i === 0 ? [{ ...first, x }, second] : [first, { ...second, x }],
+          i === 0
+            ? [{ ...first, ...start }, second]
+            : [first, { ...second, ...start }],
       };
       const toward = { ...IDLE, x: state.birds.side };
       const result = playTick(
@@ -99,11 +111,11 @@ describe("ptaki na placu", () => {
     }
   });
 
-  it("rezygnują z lądowania przy zajętej krawędzi, a gracz poza ziemią lub wyłączony ich nie płoszy", () => {
+  it("rezygnują z lądowania przy zajętym podeście i zostają przy graczu na innej wysokości", () => {
     const game = new GameSession(levels);
     game.start();
     const [first, second] = game.state.players;
-    const perch = birdPerch(level, -1);
+    const perch = birdPerch(level, INITIAL_BIRDS)!;
     const awaiting = {
       ...game.state,
       birds: { ...INITIAL_BIRDS, phase: "arriving" as const, remaining: 1 },
@@ -111,6 +123,7 @@ describe("ptaki na placu", () => {
     for (const [player, phase] of [
       [{ ...first, ...perch }, "leaving"],
       [{ ...first, ...perch, active: false }, "perched"],
+      [{ ...first, ...perch, y: level.ground.y }, "perched"],
       [{ ...first, ...perch, y: perch.y - 20 }, "perched"],
     ] as const) {
       const result = playTick(
@@ -120,5 +133,14 @@ describe("ptaki na placu", () => {
       );
       expect(result.state.birds.phase).toBe(phase);
     }
+  });
+
+  it("pomija przylot, jeśli plansza nie ma podestów", () => {
+    const groundOnly = { ...level, platforms: [] };
+    const game = new GameSession([groundOnly]);
+    game.start();
+    expect(birdPerch(groundOnly, game.state.birds)).toBeUndefined();
+    for (let i = 0; i < INITIAL_BIRDS.remaining + 1; i++) game.tick();
+    expect(game.state.birds).toBe(INITIAL_BIRDS);
   });
 });

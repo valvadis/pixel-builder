@@ -51,7 +51,7 @@ Gdy złodziej spotka aktywnego gracza na ziemi, zachowuje współrzędną spotka
 
 ## Oświetlenie i ptaki
 
-Cykl oświetlenia ma 7200 kroków. Ptaki mają cztery fazy, od oczekiwania przez przylot i odpoczynek po odlot. Domena sprawdza końcową pozycję budowniczych w kroku i rozpoczyna odlot, gdy aktywny gracz jest na ziemi w promieniu 16 pikseli od środka miejsca lądowania. Scena czyta stan pary ptaków i wyznacza osobne pozycje i klatki skrzydeł. Pauza zachowuje krok i fazę animacji.
+Cykl oświetlenia ma 7200 kroków. Ptaki mają cztery fazy, od oczekiwania przez przylot i odpoczynek po odlot. Miejsce odpoczynku wynika z indeksu podestu i wybranego krańca. Przy kolejnym przylocie ptaki zmieniają piętro i stronę. Domena sprawdza końcową pozycję budowniczych w kroku i rozpoczyna odlot, gdy aktywny gracz jest na wysokości podestu, w poziomej odległości do 16 pikseli od środka miejsca lądowania. Scena czyta stan pary ptaków i wyznacza osobne pozycje i klatki skrzydeł. Pauza zachowuje krok i fazę animacji.
 
 ## Zapis ustawień i odznaczeń
 

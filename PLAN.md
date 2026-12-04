@@ -62,5 +62,5 @@ Po wejściu wszystkich aktywnych budowniczych na czynne lądowisko rozpoczyna si
 ## Dzień, noc i ptaki
 
 1. Oprzeć dwuminutowy cykl tła na krokach symulacji i zachować kontrast pierwszego planu.
-2. Dodać parę ptaków odpoczywających naprzemiennie przy obu krańcach placu i reagujących na ruch aktywnych budowniczych na ziemi.
+2. Dodać parę ptaków odpoczywających przy końcach kolejnych podestów i reagujących na budowniczych na tym samym piętrze.
 3. Sprawdzić świt, zmierzch, zatrzymanie cyklu na pauzie oraz lądowanie i odlot ptaków w obu przeglądarkach.

@@ -20,22 +20,24 @@ export function paintBirds(
   ticks: number,
 ) {
   if (birds.phase === "away") return;
-  const perch = birdPerch(level, birds.side);
+  const perch = birdPerch(level, birds);
+  if (!perch) return;
   const { left, right } = level.ground;
+  const entryX = birds.side < 0 ? right + 18 : left - 18;
+  const exitX = birds.side < 0 ? left - 18 : right + 18;
   for (const [i, delay] of [0, spacing].entries()) {
-    let x = perch.x - birds.side * 9 * i;
+    let x = perch.x + birds.side * (i === 0 ? 3 : -3);
     let y = perch.y;
     let flying = false;
     if (birds.phase === "arriving") {
       const progress = progressOf(BIRD_ARRIVAL_TICKS, birds.remaining, delay);
-      const origin = birds.side < 0 ? right + 18 : left - 18;
       const ease = progress * (2 - progress);
-      x = origin + (x - origin) * ease;
+      x = entryX + (x - entryX) * ease;
       y -= (1 - progress ** 3) * (80 + i * 10);
       flying = progress < 1;
     } else if (birds.phase === "leaving") {
       const progress = progressOf(BIRD_DEPARTURE_TICKS, birds.remaining, delay);
-      x += birds.side * 38 * progress ** 2;
+      x += (exitX - x) * progress ** 2;
       y -= progress * (48 + i * 8);
       flying = progress > 0;
     }

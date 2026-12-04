@@ -56,6 +56,7 @@ export type Phase = "menu" | "playing" | "paused" | "levelComplete";
 export interface BirdFlockState {
   readonly phase: "away" | "arriving" | "perched" | "leaving";
   readonly side: -1 | 1;
+  readonly floorIndex: number;
   readonly remaining: number;
 }
 export type DogState = {

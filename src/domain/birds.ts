@@ -10,14 +10,17 @@ const EDGE_INSET = 5;
 export const INITIAL_BIRDS: BirdFlockState = {
   phase: "away",
   side: -1,
+  floorIndex: 0,
   remaining: 18 * TICKS_PER_SECOND,
 };
 
 export function birdPerch(
   level: LevelDefinition,
-  side: BirdFlockState["side"],
+  { side, floorIndex }: Pick<BirdFlockState, "side" | "floorIndex">,
 ) {
-  const { left, right, y } = level.ground;
+  const floor = level.platforms[floorIndex];
+  if (!floor) return;
+  const { left, right, y } = floor;
   return { x: side < 0 ? left + EDGE_INSET : right - EDGE_INSET, y };
 }
 
@@ -26,11 +29,12 @@ export function advanceBirds(
   level: LevelDefinition,
   players: readonly PlayerState[],
 ): BirdFlockState {
+  const perch = birdPerch(level, birds);
+  if (!perch) return birds;
   if (
     birds.phase === "perched" ||
     (birds.phase === "arriving" && birds.remaining === 1)
   ) {
-    const perch = birdPerch(level, birds.side);
     if (
       players.some(
         (player) =>
@@ -53,6 +57,7 @@ export function advanceBirds(
       return {
         phase: "away",
         side: birds.side === -1 ? 1 : -1,
+        floorIndex: (birds.floorIndex + 1) % level.platforms.length,
         remaining: (birds.side === -1 ? 24 : 31) * TICKS_PER_SECOND,
       };
   }
