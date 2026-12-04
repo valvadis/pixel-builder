@@ -107,7 +107,9 @@ test("przełącza całą grę na angielski i zapisuje wybór razem z preferencja
   await select("play");
   await select("levels");
   await expect(choice("level-0")).toHaveAccessibleName(
-    new RegExp(`City Hall.*Completion medal.*Best time ${best}`),
+    new RegExp(
+      `City Hall.*Completion medal.*Best solo time 00:00.*Best two-player time ${best}`,
+    ),
   );
   await select("back");
   await select("back");
@@ -132,6 +134,8 @@ test("przełącza całą grę na angielski i zapisuje wybór razem z preferencja
   await select("play");
   await select("levels");
   await expect(choice("level-0")).toHaveAccessibleName(
-    new RegExp(`Ratusz.*Medal za ukończenie.*Najlepszy czas ${best}`),
+    new RegExp(
+      `Ratusz.*Medal za ukończenie.*Najlepszy czas solo 00:00.*Najlepszy czas w parze ${best}`,
+    ),
   );
 });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { CrewSize } from "../../src/domain";
 import { levels } from "../../src/levels";
 import { planLevel } from "../helpers/campaign";
 import { installFrames } from "./frames";
@@ -14,7 +15,7 @@ async function freshPage(page: Page) {
   await boot(page);
 }
 
-test("zapisuje jeden medal i najlepszy czas oraz zachowuje starsze medale", async ({
+test("zapisuje osobne czasy solo i w parze, a medal nie przesuwa kolumn", async ({
   page,
 }) => {
   await installFrames(page);
@@ -23,16 +24,45 @@ test("zapisuje jeden medal i najlepszy czas oraz zachowuje starsze medale", asyn
   await page.evaluate(() => {
     localStorage.setItem("pixel-builders/medals/catholic-church/silver", "1");
     localStorage.setItem("pixel-builders/medals/catholic-church/gold", "1");
+    localStorage.setItem(
+      "pixel-builders/medals/commercial-centre/time-7200",
+      "1",
+    );
   });
   await freshPage(page);
+  const townHall = choice(page, "level-0");
+  const times = (crew: CrewSize) =>
+    page.locator(`.level-time[data-crew="${crew}"] .best-time`);
+  const columnPositions = (crew: CrewSize) =>
+    times(crew).evaluateAll((entries) =>
+      entries.map((entry) => {
+        const { left, right, y } = entry.getBoundingClientRect();
+        return { left, right, y };
+      }),
+    );
+  const emptyTimes = levels.map(() => "00:00");
+
   await chooseWithKeyboard(page, "play");
+  await chooseWithKeyboard(page, "levels");
+  await expect(times(1)).toHaveText(emptyTimes);
+  await expect(times(2)).toHaveText(emptyTimes);
+  await expect(townHall.getByRole("img", { name: medal })).toHaveCount(0);
+  const [soloBefore, duoBefore] = await Promise.all([
+    columnPositions(1),
+    columnPositions(2),
+  ]);
+  for (const column of [soloBefore, duoBefore]) {
+    expect(new Set(column.map(({ left }) => left)).size).toBe(1);
+    expect(new Set(column.map(({ right }) => right)).size).toBe(1);
+  }
+  await chooseWithKeyboard(page, "back");
   await tap(page, 0, 0);
   await tap(page, 1, 0);
-  await tap(page, 0, 0);
+  await chooseWithKeyboard(page, "start");
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
-  const finish = async () => {
+  const finish = async (crew: CrewSize) => {
     const elapsed = await page.evaluate(() => window.testMissionFrames());
-    await run(page, planLevel(levels[0], elapsed));
+    await run(page, planLevel(levels[0], elapsed, crew), crew);
     await expect(
       page.getByRole("heading", { name: "Gratulacje!" }),
     ).toBeVisible();
@@ -43,12 +73,22 @@ test("zapisuje jeden medal i najlepszy czas oraz zachowuje starsze medale", asyn
   };
   await page.evaluate(() => window.testFrames(3600));
   await expect(page.getByRole("timer")).toHaveText("01:00");
-  const slower = await finish();
+  const slower = await finish(2);
   await chooseWithKeyboard(page, "home");
   await chooseWithKeyboard(page, "play");
   await chooseWithKeyboard(page, "start");
-  const faster = await finish();
+  const faster = await finish(2);
   expect(faster < slower).toBe(true);
+
+  await chooseWithKeyboard(page, "home");
+  await chooseWithKeyboard(page, "play");
+  await chooseWithKeyboard(page, "levels");
+  await expect(times(1)).toHaveText(emptyTimes);
+  await expect(times(2).first()).toHaveText(faster);
+  await chooseWithKeyboard(page, "back");
+  await chooseWithKeyboard(page, "crew");
+  await chooseWithKeyboard(page, "start");
+  const solo = await finish(1);
 
   await freshPage(page);
   await chooseWithKeyboard(page, "settings");
@@ -66,17 +106,17 @@ test("zapisuje jeden medal i najlepszy czas oraz zachowuje starsze medale", asyn
   await chooseWithKeyboard(page, "back");
   await chooseWithKeyboard(page, "play");
   await chooseWithKeyboard(page, "levels");
+  for (const id of ["level-0", "level-1", "level-2"])
+    await expect(
+      choice(page, id).getByRole("img", { name: medal }),
+    ).toHaveCount(1);
+  await expect(times(1)).toHaveText([solo, ...emptyTimes.slice(1)]);
+  await expect(times(2)).toHaveText([faster, ...emptyTimes.slice(1)]);
+  expect(await columnPositions(1)).toEqual(soloBefore);
+  expect(await columnPositions(2)).toEqual(duoBefore);
   await expect(
-    choice(page, "level-0").getByRole("img", { name: medal }),
-  ).toHaveCount(1);
-  await expect(
-    choice(page, "level-1").getByRole("img", { name: medal }),
-  ).toHaveCount(1);
-  await expect(choice(page, "level-0").locator(".best-time")).toContainText(
-    faster,
-  );
-  await expect(choice(page, "level-1").locator(".best-time")).toHaveCount(0);
-  await expect(choice(page, "level-2").getByRole("img")).toHaveCount(0);
+    choice(page, "level-3").getByRole("img", { name: medal }),
+  ).toHaveCount(0);
   await screenshot(page, "medals.png");
   await chooseWithKeyboard(page, "back");
   await chooseWithKeyboard(page, "back");
@@ -94,6 +134,7 @@ test("zapisuje jeden medal i najlepszy czas oraz zachowuje starsze medale", asyn
   await chooseWithKeyboard(page, "back");
   await chooseWithKeyboard(page, "play");
   await chooseWithKeyboard(page, "levels");
-  await expect(page.locator(".level-medals").getByRole("img")).toHaveCount(0);
-  await expect(page.locator(".best-time")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: medal })).toHaveCount(0);
+  await expect(times(1)).toHaveText(emptyTimes);
+  await expect(times(2)).toHaveText(emptyTimes);
 });

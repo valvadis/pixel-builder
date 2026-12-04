@@ -385,7 +385,9 @@ test("Enter od razu wybiera planszę, a powrót z listy zachowuje dotychczasową
   const idleBorder = await button(page, "level-2").evaluate(
     (row) => getComputedStyle(row).borderColor,
   );
-  await expect(button(page, "level-0").locator("svg")).toHaveCount(0);
+  await expect(
+    button(page, "level-0").getByRole("img", { name: "Medal za ukończenie" }),
+  ).toHaveCount(0);
   await pressKey(page, "ArrowDown");
   await expect(button(page, "level-1")).toBeFocused();
   await expect(button(page, "level-0")).toHaveCSS("border-color", idleBorder);

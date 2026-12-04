@@ -1,4 +1,4 @@
-import type { GameState, LevelDefinition } from "../domain";
+import type { CrewSize, GameState, LevelDefinition } from "../domain";
 import { workerPortrait } from "../adapters/art";
 import { controls, keyLabel, type InputHub } from "../adapters/input";
 import type { Settings } from "../adapters/storage";
@@ -39,6 +39,10 @@ const actions = (...buttons: string[]) =>
   `<div class="action-row">${buttons.join("")}</div>`;
 const panel = (title: string, body: string) =>
   `<section class="panel"><h2>${title}</h2>${body}</section>`;
+const timeColumn = (crew: CrewSize, label: string, ticks = 0) =>
+  `<span class="level-time" data-crew="${crew}">${icon(crew === 1 ? "person" : "people")}
+    <span class="visually-hidden">${label}</span> <span class="best-time">${formatDuration(ticks)}</span>
+  </span>`;
 export function screenHTML(o: Options): string {
   const { screen, hub, settings, state, level } = o;
   const { language } = settings;
@@ -96,12 +100,11 @@ export function screenHTML(o: Options): string {
     case "levels": {
       const rows = o.levels.map((entry, i) => {
         const medal = settings.medals[entry.id];
-        const time =
-          typeof medal === "number"
-            ? `<span class="best-time"><span class="visually-hidden">${text.levels.bestTime} </span>${formatDuration(medal)}</span>`
-            : "";
         return `<button class="choice level-option" data-id="level-${i}">
-        <span class="level-number">${i + 1}</span><span>${levelName(entry, language)}</span><span class="level-medals">${medal ? medalIcon(text.levels.medal) : ""}${time}</span>
+        <span class="level-number">${i + 1}</span><span>${levelName(entry, language)}</span>
+        <span class="level-medal">${medal ? medalIcon(text.levels.medal) : ""}</span>
+        ${timeColumn(1, text.levels.soloTime, medal?.[1])}
+        ${timeColumn(2, text.levels.duoTime, medal?.[2])}
       </button>`;
       });
       return panel(

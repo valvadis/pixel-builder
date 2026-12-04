@@ -44,7 +44,8 @@ const en = {
   levels: {
     label: "Level",
     select: "Choose a level",
-    bestTime: "Best time",
+    soloTime: "Best solo time",
+    duoTime: "Best two-player time",
     medal: "Completion medal",
   },
   options: {
@@ -128,7 +129,7 @@ const en = {
     pauseControls: "Press Esc on the keyboard or Start on the gamepad.",
     goalCopy: `<p>Build solo or in a pair. Approach the <strong>PLAN</strong> board by the left supply rack and press Action to reveal the outline for 6 seconds.</p>
         <p>Fill every spot in the outline and remove any extra bricks. When the wall is ready, bring the whole crew to the <strong>H landing pad</strong>.</p>
-        <p>The helicopter completes the mission. Your medal and best time appear in the level list.</p>`,
+        <p>The helicopter completes the mission. Your medal and best times for solo and two-player runs appear in the level list.</p>`,
     buildingCopy: `<p><strong>Action</strong> picks up a brick at the rack, places it at the crosshair, or passes it to a teammate with free hands.</p>
         <p>With empty hands you can remove a brick. Start each column with the bottom brick and remove from the top.</p>
         <p><strong>Move the ladder.</strong> Stand by its wheels with empty hands, hold Action and move sideways. Use up and down to climb.</p>`,
@@ -184,7 +185,8 @@ const pl: typeof en = {
   levels: {
     label: "Poziom",
     select: "Wybierz poziom",
-    bestTime: "Najlepszy czas",
+    soloTime: "Najlepszy czas solo",
+    duoTime: "Najlepszy czas w parze",
     medal: "Medal za ukończenie",
   },
   options: {
@@ -268,7 +270,7 @@ const pl: typeof en = {
     pauseControls: "Esc albo Start na padzie.",
     goalCopy: `<p>Buduj samodzielnie lub w parze. Podejdź do tablicy <strong>PLAN</strong> przy lewym magazynie i naciśnij akcję, aby na 6 sekund zobaczyć obrys.</p>
         <p>Wypełnij wszystkie pola obrysu i zdejmij cegły ułożone poza nim. Gdy mur będzie gotowy, doprowadź całą ekipę na <strong>lądowisko H</strong>.</p>
-        <p>Śmigłowiec kończy misję. Medal i najlepszy czas znajdziesz na liście plansz.</p>`,
+        <p>Śmigłowiec kończy misję. Medal i najlepsze czasy gry solo i w parze znajdziesz na liście plansz.</p>`,
     buildingCopy: `<p><strong>Przycisk akcji</strong> pobiera cegłę w magazynie, układa ją w polu wskazanym celownikiem lub podaje partnerowi z wolnymi rękami.</p>
         <p>Pustymi rękami możesz zdjąć cegłę. W każdej kolumnie połóż najpierw dolną, a zdejmuj od górnej.</p>
         <p><strong>Przesuń drabinę.</strong> Stań z pustymi rękami przy kołach, przytrzymaj akcję i rusz w bok. Góra i dół pozwalają się wspinać.</p>`,

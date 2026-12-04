@@ -26,7 +26,7 @@ Otwórz adres podany przez Vite. **Graj** otwiera wybór postaci i planszy. **In
 | Interakcja | Enter   | F       | A / Cross               |
 | Pauza      | Esc     | Esc     | Start                   |
 
-Przycisk interakcji pobiera, układa i odzyskuje cegły. Przy kołach drabiny przytrzymaj go z pustymi rękami i rusz w bok. W menu używaj strzałek lub krzyżaka. Enter i A zatwierdzają, Esc i B cofają. Przypisania klawiszy, medale i najlepsze czasy zapisują się w przeglądarce.
+Przycisk interakcji pobiera, układa i odzyskuje cegły. Przy kołach drabiny przytrzymaj go z pustymi rękami i rusz w bok. W menu używaj strzałek lub krzyżaka. Enter i A zatwierdzają, Esc i B cofają. Przypisania klawiszy, medale i najlepsze czasy solo i w parze zapisują się w przeglądarce.
 
 ## Build i testy
 

@@ -30,7 +30,7 @@ Podstawą odbioru jest SPEC.md v2.0 z uściśleniami zapisanymi na początku dok
 - Tablica PLAN przy lewym magazynie odsłania obrys na sześć sekund gry. Wszystkie zamontowane cegły wyglądają jednakowo i każdą można odzyskać pustymi rękami. Ewakuacja wymaga dokładnego odwzorowania budowli oraz obecności obu graczy na lądowisku.
 - HUD pokazuje wybrany poziom i liczbę cegieł na murze. Zegar zapisuje czas od startu do wejścia na lądowisko. Gra działa bez punktacji i limitu czasu. Przeglądarka zachowuje ustawienia sterowania, muzyki i efektów.
 - Menu zawiera „Graj”, „Ustawienia” i „Instrukcja”. Instrukcja ma osobne strony z celem gry, sterowaniem, budową, przeszkodami i planszami.
-- Z ekranu ekipy można wybrać dowolną z pięciu niezależnych misji. Enter lub A wybiera podświetloną planszę i wraca do ekipy. Czerwony × wraca do ekipy z dotychczasową planszą. Medalowi towarzyszy najlepszy czas.
+- Z ekranu ekipy można wybrać dowolną z pięciu niezależnych misji. Enter lub A wybiera podświetloną planszę i wraca do ekipy. Czerwony × wraca do ekipy z dotychczasową planszą. Medalowi towarzyszą niezależne czasy solo i w parze w stałych kolumnach.
 - Test integracyjny wykonuje pomyłkę, odzyskanie cegły, pełną budowę i wspólną ewakuację na każdej z pięciu plansz. Bieżące wyniki testów automatycznych i status prób sprzętowych zawiera [TESTING.md](TESTING.md).
 
 ## Przerwanie gry i HUD

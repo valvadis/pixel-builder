@@ -49,6 +49,7 @@ export class GameSession {
   private snapshot: GameState;
   private accumulator = 0;
   private actions = [false, false];
+  private largestCrew: CrewSize = 1;
 
   constructor(private readonly campaign: readonly LevelDefinition[]) {
     if (!campaign.length)
@@ -64,12 +65,16 @@ export class GameSession {
   get level(): LevelDefinition {
     return this.campaign[this.snapshot.levelIndex];
   }
+  get timedCrew(): CrewSize {
+    return this.largestCrew;
+  }
   private clearFrame() {
     this.accumulator = 0;
     this.actions = [false, false];
   }
   private load(index: number, phase: Phase, crew: CrewSize = 2) {
     this.clearFrame();
+    this.largestCrew = 1;
     this.snapshot = initial(this.campaign[index], index, phase, crew);
   }
   start(levelIndex = 0, crew: CrewSize = 2) {
@@ -113,6 +118,7 @@ export class GameSession {
   tick(commands: Commands = NEUTRAL): GameEvent[] {
     if (this.state.phase !== "playing") return [];
     if (!this.state.evacuationTicks) {
+      if (this.state.players[1].active) this.largestCrew = 2;
       const result = playTick(this.state, commands, this.level);
       this.snapshot = result.state;
       return result.events;

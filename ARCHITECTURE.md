@@ -55,7 +55,7 @@ Cykl oświetlenia ma 7200 kroków. Ptaki mają cztery fazy, od oczekiwania przez
 
 ## Zapis ustawień i odznaczeń
 
-Adapter localStorage zapisuje sterowanie, ekipę, muzykę, dźwięk i język pod kluczem `pixel-builders/v1`. Zapis ukończenia z pomiarem ma postać `pixel-builders/medals/<id-budowli>/time-<ticki>`. Adapter odczytuje najmniejszą liczbę ticków i po poprawie wyniku usuwa poprzedni najlepszy klucz po zapisaniu nowego. Oddzielne klucze pozwalają zachować szybszy wynik przy równoczesnym ukończeniu w dwóch kartach. Nagroda zapisuje się przy przejściu do `levelComplete`. Dawne medale pozostają zaliczone bez czasu. Wyczyszczenie medali usuwa też czasy i pozostawia preferencje.
+Adapter localStorage zapisuje sterowanie, ekipę, muzykę, dźwięk i język pod kluczem `pixel-builders/v1`. Zapis ukończenia z pomiarem ma postać `pixel-builders/medals/<id-budowli>/time-<liczba-graczy>-<ticki>`. Adapter odczytuje minimum osobno dla każdej liczby graczy. Po poprawie wyniku zapisuje nowy klucz przed usunięciem poprzedniego w tym trybie. Oddzielne klucze pozwalają zachować szybszy wynik przy równoczesnym ukończeniu w dwóch kartach. Sesja śledzi największą ekipę aktywną w trakcie naliczania czasu budowy. Kontroler przekazuje ją adapterowi zapisu przy przejściu do `levelComplete`. Starszy klucz medalu lub czasu bez liczby graczy oznacza zaliczenie planszy. Wyczyszczenie medali usuwa też czasy i pozostawia preferencje.
 
 ## Wejście i prezentacja
 

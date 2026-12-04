@@ -148,7 +148,15 @@ h1 img {
 }
 .level-options {
   display: grid;
-  gap: calc(1.5 * var(--u));
+  grid-template-columns:
+    calc(12.6 * var(--u)) minmax(0, 1fr) calc(10 * var(--u))
+    repeat(2, minmax(calc(32 * var(--u)), max-content));
+  gap: calc(1.5 * var(--u)) calc(3.4 * var(--u));
+}
+.level-option {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
 }
 .level-number {
   display: inline-grid;
@@ -158,14 +166,21 @@ h1 img {
   padding-right: calc(2 * var(--u));
   font-family: "Courier New", monospace;
 }
-.level-medals {
-  display: inline-flex;
+.level-medal {
+  display: grid;
+  place-items: center;
+  height: calc(11 * var(--u));
+}
+.level-time {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: calc(3 * var(--u));
-  margin-left: auto;
+  text-align: right;
 }
 .best-time {
   font-family: "Courier New", monospace;
+  font-size: calc(5.5 * var(--u));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

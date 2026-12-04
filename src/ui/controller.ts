@@ -322,7 +322,12 @@ export function createInterface(
       else {
         events = session.advance(delta, input.commands);
         if (session.state.phase === "levelComplete") {
-          store.award(settings, session.level.id, session.state.ticks);
+          store.award(
+            settings,
+            session.level.id,
+            session.timedCrew,
+            session.state.ticks,
+          );
           go("result", "", "home");
         } else updateHud(ui, session, messages[settings.language]);
       }

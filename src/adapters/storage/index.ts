@@ -12,6 +12,8 @@ import {
   type Bindings,
 } from "../input";
 
+type MedalTimes = Partial<Record<CrewSize, number>>;
+
 export interface Settings {
   language: Language;
   muted: boolean;
@@ -20,13 +22,18 @@ export interface Settings {
   bindings: Bindings;
   crew: CrewSize;
   appearances: CrewAppearance;
-  medals: Partial<Record<string, true | number>>;
+  medals: Partial<Record<string, MedalTimes>>;
 }
 
 export interface PreferencesStore {
   load(): Settings;
   save(settings: Settings): void;
-  award(settings: Settings, levelId: string, ticks: number): void;
+  award(
+    settings: Settings,
+    levelId: string,
+    crew: CrewSize,
+    ticks: number,
+  ): void;
   clearMedals(settings: Settings): void;
 }
 
@@ -92,11 +99,9 @@ function medalKeys(port: KeyValueStorage) {
   }
   return keys;
 }
-const timeKey = (id: string, ticks: number) =>
-  medalPrefix + id + "/time-" + ticks;
+const timeKey = (id: string, crew: CrewSize, ticks: number) =>
+  `${medalPrefix}${id}/time-${crew}-${ticks}`;
 const validTime = (ticks: number) => Number.isSafeInteger(ticks) && ticks > 0;
-const bestTime = (medal: true | number | undefined) =>
-  typeof medal === "number" ? medal : Infinity;
 
 function storedMedals(port: KeyValueStorage): Settings["medals"] {
   const medals: Settings["medals"] = {};
@@ -105,11 +110,18 @@ function storedMedals(port: KeyValueStorage): Settings["medals"] {
     if (!validId(id) || extra !== undefined || port.getItem(key) !== "1")
       continue;
     if (suffix === undefined || isLegacyMedal(suffix)) {
-      medals[id] ??= true;
-    } else if (suffix.startsWith("time-")) {
-      const ticks = Number(suffix.slice("time-".length));
-      if (validTime(ticks) && key === timeKey(id, ticks))
-        medals[id] = Math.min(ticks, bestTime(medals[id]));
+      medals[id] ??= {};
+      continue;
+    }
+    const time = /^time-(?:([12])-)?([1-9]\d*)$/.exec(suffix);
+    if (!time) continue;
+    const ticks = Number(time[2]);
+    if (!validTime(ticks)) continue;
+    const times = (medals[id] ??= {});
+    // Older times did not record the crew size, but still confer a medal.
+    if (time[1]) {
+      const crew = time[1] === "1" ? 1 : 2;
+      times[crew] = Math.min(ticks, times[crew] ?? Infinity);
     }
   }
   return medals;
@@ -120,7 +132,7 @@ function legacyMedals(value: unknown, medals: Settings["medals"]): string[] {
   for (const [id, earned] of Object.entries(value)) {
     if (!validId(id) || !Array.isArray(earned) || !earned.some(isLegacyMedal))
       continue;
-    medals[id] ??= true;
+    medals[id] ??= {};
     keys.push(medalPrefix + id);
   }
   return keys;
@@ -227,19 +239,22 @@ export function createPreferencesStore(
         /* The caller retains the current settings throughout this session. */
       }
     },
-    award(settings, id, ticks) {
+    award(settings, id, crew, ticks) {
       if (!validId(id) || !validTime(ticks)) return;
-      settings.medals[id] = Math.min(ticks, bestTime(settings.medals[id]));
+      const local = (settings.medals[id] ??= {});
+      local[crew] = Math.min(ticks, local[crew] ?? Infinity);
       try {
         const port = storage();
         const medals = storedMedals(port);
-        const previous = bestTime(medals[id]);
-        if (ticks < previous) {
+        const times = (medals[id] ??= {});
+        const previous = times[crew];
+        if (previous === undefined || ticks < previous) {
           // Concurrent finishes use distinct keys, so a slower run cannot
           // overwrite a faster time. Retire the known previous best.
-          port.setItem(timeKey(id, ticks), "1");
-          if (Number.isFinite(previous)) port.removeItem(timeKey(id, previous));
-          medals[id] = ticks;
+          port.setItem(timeKey(id, crew, ticks), "1");
+          if (previous !== undefined)
+            port.removeItem(timeKey(id, crew, previous));
+          times[crew] = ticks;
         }
         legacyMedals(readRecord(port.getItem(storeKey))?.medals, medals);
         settings.medals = medals;

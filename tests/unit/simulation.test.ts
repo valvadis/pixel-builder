@@ -549,6 +549,30 @@ describe("GameSession", () => {
     s.resume();
     s.tick();
     expect(s.state.evacuationTicks).toBe(2);
+    expect(s.timedCrew).toBe(1);
+  });
+  it("liczy największą ekipę aktywną podczas pomiaru czasu budowy", () => {
+    const s = new GameSession([level]);
+    s.start(0, 2);
+    s.pause();
+    s.setCrew(1);
+    s.resume();
+    s.tick();
+    expect(s.timedCrew).toBe(1);
+    s.pause();
+    s.setCrew(2);
+    s.resume();
+    s.tick();
+    expect(s.timedCrew).toBe(2);
+    s.pause();
+    s.setCrew(1);
+    s.resume();
+    s.tick();
+    expect(s.timedCrew).toBe(2);
+    s.menu();
+    s.start(0, 1);
+    s.tick();
+    expect(s.timedCrew).toBe(1);
   });
   it("replays the same commands deterministically", () => {
     const replay = () => {

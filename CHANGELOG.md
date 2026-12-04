@@ -1,5 +1,9 @@
 # Historia zmian
 
+## Czasy solo i w parze
+
+- Lista plansz pokazuje dwa niezależne czasy w stałych kolumnach. Ikony wskazują tryb, a brak wyniku wyświetla 00:00. Zdobyte wcześniej medale nadal są widoczne.
+
 ## Wybór planszy
 
 - Enter lub A wybiera podświetloną planszę od razu. Ekran ekipy pokazuje nową nazwę, a lista plansz wskazuje tylko bieżący fokus.
