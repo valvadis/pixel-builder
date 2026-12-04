@@ -30,7 +30,7 @@ export function createInterface(
   let screen: Screen = "home",
     notice = "",
     padNotice = "";
-  let pausedFor: "blur" | "reconnected" | Seat | undefined;
+  let pausedFor: "reconnected" | Seat | undefined;
   let keysFrom: "settings" | "join" = "settings";
   let renderDevice = hub.lastDevice;
   let lastToast = 0;
@@ -79,7 +79,6 @@ export function createInterface(
   function crewNotice() {
     if (typeof pausedFor === "number")
       return "Odłączono pad gracza " + (pausedFor + 1) + ".";
-    if (pausedFor === "blur") return "Gra zatrzymana po opuszczeniu okna.";
     if (pausedFor === "reconnected") return "Pad przypisany.";
     return padNotice;
   }
@@ -126,10 +125,10 @@ export function createInterface(
     toast.textContent = "";
     draw(focus);
   }
-  function pause(reason?: "blur" | Seat) {
+  function pause(disconnectedSeat?: Seat) {
     if (screen === "play") {
       session.pause();
-      pausedFor = reason;
+      pausedFor = disconnectedSeat;
       go("join", "", "resume");
     }
   }
@@ -254,7 +253,7 @@ export function createInterface(
       keyboard,
       hub,
       () => screen === "play",
-      () => pause("blur"),
+      () => pause(),
     );
 
   draw();

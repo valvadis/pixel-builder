@@ -15,9 +15,10 @@ import {
 } from "../../domain";
 import type { CrewAppearance } from "../../config";
 import { ink, label, rect, star, type Paper } from "./pixels";
-import { eveningHaze, levelSky } from "./panorama";
+import { eveningHaze, levelSky, nightSky } from "./panorama";
 import { brickMaterial, paintBrick, uniformCoat, worker } from "./worker";
 import { paintDog } from "./dog";
+import { paintBirds } from "./birds";
 import { paintLadder, paintPallet, paintPrankster } from "./equipment";
 
 function store(p: Paper, point: Point, level: LevelDefinition) {
@@ -75,10 +76,16 @@ function gantry(p: Paper, mirror: boolean) {
   p.restore();
 }
 
-export function paintSite(p: Paper, level: LevelDefinition, index: number) {
-  levelSky(p, index);
+export function paintSite(
+  p: Paper,
+  level: LevelDefinition,
+  index: number,
+  night = false,
+) {
+  if (night) nightSky(p, index);
+  else levelSky(p, index);
   gantry(p, index % 2 === 1);
-  eveningHaze(p, 0.45);
+  eveningHaze(p, night ? 0.15 : 0.45);
   const g = level.ground;
   rect(p, 0, g.y, 320, 240 - g.y, ink.night);
   rect(p, 0, g.y, 320, 2, ink.peach);
@@ -222,6 +229,7 @@ export class SiteAnimation {
     }
     const ready = isBuildComplete(level, filled),
       z = level.evacuation;
+    paintBirds(p, level, state.birds, ticks);
     paintPallet(p, state.hazards.pallet);
     paintLadder(p, level, state.ladder);
     paintPrankster(p, level, state.hazards.prankster);

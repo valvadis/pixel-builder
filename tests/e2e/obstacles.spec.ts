@@ -8,7 +8,15 @@ import {
 } from "../../src/domain";
 import { levels } from "../../src/levels";
 import { installFrames } from "./frames";
-import { boot, readPixels, run, screenshot, stage, tap } from "./game";
+import {
+  boot,
+  canvasSnapshot,
+  readPixels,
+  run,
+  screenshot,
+  stage,
+  tap,
+} from "./game";
 import { installPads } from "./pads";
 import { expectHands, expectWorkerAt } from "./workers";
 
@@ -202,7 +210,7 @@ test("złodziej cegieł podskakuje i ucieka po zejściu budowniczego", async ({
   await expect(page.locator("#site-status")).toContainText("Złodziej ucieka.");
   await step(4);
   expect(await capRow(ground - 18)).toBeGreaterThan(0);
-  await screenshot(page, "prankster.png");
+  await canvasSnapshot(page, "prankster.png");
   await step(60);
   await expect(page.locator("#site-status")).not.toContainText(/Złodziej/);
   await progress(1);
@@ -244,12 +252,7 @@ test("złodziej wynosi cegłę spod drugiej, a budowniczy naprawia dziurę", asy
   await progress(1);
   expect(await pixel(bottom)).toEqual(original);
   expect(await pixel(top)).toEqual(upperBrick);
-  const scene = await page.locator("#world canvas").evaluate((canvas) => {
-    return (canvas as HTMLCanvasElement).toDataURL();
-  });
-  expect
-    .soft(Buffer.from(scene.split(",")[1], "base64"))
-    .toMatchSnapshot("brick-thief.png");
+  await canvasSnapshot(page, "brick-thief.png");
 
   await step(60);
   await expect(page.locator("#site-status")).toBeEmpty();
@@ -380,14 +383,16 @@ test("błysk ekranu strąca budowniczego z dachu, który spada i miga", async ({
   await step((ground - level.ladder.top) / 2, { y: -1 });
   await expectWorkerAt(page, 1, { x: ladder, y: level.ladder.top });
   await expect(page.locator(weather)).toContainText("Nadciąga burza");
-  const sky = () => readPixels(page, { x: 10, y: 38, width: 1, height: 1 });
+  const sky = async () =>
+    (await readPixels(page, { x: 10, y: 38, width: 1, height: 1 }))[0] & 255;
   const before = await sky();
   await until(weather, /Piorun na dachu/, 120, 1);
-  expect(await sky()).not.toEqual(before);
+  expect(await sky()).toBeGreaterThan(before);
   await expectHands(page, 1, false);
   await screenshot(page, "lightning.png");
   await step(12);
-  expect(await sky()).toEqual(before);
+  await expect(page.locator(weather)).toBeEmpty();
+  expect(await sky()).toBeLessThan(before);
   const belowRoof = level.ladder.top + 36;
   await expectWorkerAt(page, 1, { x: ladder, y: belowRoof });
   const cap = () =>

@@ -20,7 +20,7 @@ Podstawą odbioru jest SPEC.md v2.0 z uściśleniami zapisanymi na początku dok
 | Wejście                               | Dwa pady, klawiatura i tryb mieszany przeszły próby automatyczne                                                                                                         |
 | Pierwsza plansza oraz cztery następne | 228 pól zbudowanych przez sterowanie w obu przeglądarkach, każda ewakuacja wymagała obu osób                                                                             |
 | Oprawa i interfejs                    | Gotowe sceny, animacje, lokalne WAV, polski interfejs i kontekstowe podpowiedzi. Odświeżono grafikę w stylu Atari 2600, powiększono cegły do 16×8 i przygaszono panoramę |
-| Automatyczny odbiór                   | Pełne npm run check przeszło. Porównano 32 wzorce wizualne                                                                                                               |
+| Automatyczny odbiór                   | Pełne npm run check przeszło. Porównano 36 wzorców wizualnych                                                                                                            |
 | Pakiet statyczny i instrukcja         | dist gotowy. Zweryfikowano katalog główny i podkatalog na serwerze lokalnym                                                                                              |
 | Odbiór właściciela                    | Pozostają próby klawiatury, dwóch fizycznych padów na TV i docelowego hostingu według TESTING.md                                                                         |
 
@@ -35,7 +35,7 @@ Podstawą odbioru jest SPEC.md v2.0 z uściśleniami zapisanymi na początku dok
 
 ## Przerwanie gry i HUD
 
-Esc lub Start zatrzymuje symulację i otwiera ekran ekipy. Można wtedy zmienić wygląd, klawisze i udział drugiego gracza. Zielony ✓ wznawia misję. Czerwony × otwiera potwierdzenie wyjścia. Po pauzie automatycznej ekran ekipy pokazuje przyczynę zatrzymania.
+Esc lub Start zatrzymuje symulację i otwiera ekran ekipy. Można wtedy zmienić wygląd, klawisze i udział drugiego gracza. Zielony ✓ wznawia misję. Czerwony × otwiera potwierdzenie wyjścia. Po odłączeniu pada ekran ekipy wskazuje odłączony kontroler.
 
 HUD podczas gry zawiera nazwę budowli, czas i licznik zamontowanych cegieł.
 
@@ -58,3 +58,9 @@ Po wejściu wszystkich aktywnych budowniczych na czynne lądowisko rozpoczyna si
 2. Ujednolicić zasady budowy oraz migrować ukończone plansze z poprzednich medali.
 3. Dodać upadek z miganiem po palecie, burzę na dachu oraz psa przesuwającego drabinę w obecności budowniczych, a złodziej ma kraść cegły i uciekać podskokami po zauważeniu gracza na dole.
 4. Sprawdzić ukończenie wszystkich plansz samodzielnie i w parze, odtworzenie zapisu, sterowanie i produkcyjny build w obu przeglądarkach.
+
+## Dzień, noc i ptaki
+
+1. Oprzeć dwuminutowy cykl tła na krokach symulacji i zachować kontrast pierwszego planu.
+2. Dodać parę ptaków odpoczywających naprzemiennie przy obu krańcach placu i reagujących na ruch aktywnych budowniczych na ziemi.
+3. Sprawdzić świt, zmierzch, zatrzymanie cyklu na pauzie oraz lądowanie i odlot ptaków w obu przeglądarkach.

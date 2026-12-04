@@ -171,8 +171,8 @@ export function screenHTML(o: Options): string {
     case "play":
       return `<div id="hud"><strong class="name">${level.name}</strong>
         <div class="hud-metrics">
-          <div><small>CZAS</small><strong id="build-clock" role="timer" aria-label="Czas budowy">${formatDuration(state.ticks)}</strong></div>
-          <div><small>CEGŁY</small><strong id="progress">${state.filled.length} / ${level.blueprint.length}</strong></div>
+          <strong id="build-clock" role="timer" aria-label="Czas budowy">${formatDuration(state.ticks)}</strong>
+          <div role="group" aria-label="Licznik cegieł"><strong id="progress">${state.filled.length} / ${level.blueprint.length}</strong></div>
         </div>
       </div><div class="visually-hidden"><span id="builder-1" role="img"></span><span id="builder-2" role="img"></span><span id="site-status" role="status"></span><span id="storm-status" role="status"></span></div>`;
   }

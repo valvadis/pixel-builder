@@ -1,5 +1,14 @@
 # Historia zmian
 
+## Uproszczony HUD i pauza
+
+- Pasek budowy pokazuje nazwę planszy, czas i liczbę cegieł. Po utracie fokusu gra zatrzymuje się na ekranie ekipy.
+
+## Dzień, noc i ptaki
+
+- Wszystkie plansze mają dwuminutowy cykl oświetlenia z płynnym zmierzchem i świtem.
+- Para ptaków siada przy krawędzi placu i odlatuje, gdy podejdzie budowniczy. Pauza zatrzymuje oświetlenie i animację.
+
 ## Czas budowy i ekran ukończenia
 
 - HUD mierzy czas do wejścia na lądowisko. Po odlocie czas widnieje przy medalu, a lista plansz pokazuje najlepszy lokalny wynik.

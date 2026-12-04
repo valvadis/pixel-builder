@@ -125,7 +125,7 @@ for (const [width, height] of [
     await expect(
       page.locator("#actions,#objective,#p1-hint,#p2-hint,.gamefoot"),
     ).toHaveCount(0);
-    await safeArea(page, "#hud small,#hud strong");
+    await safeArea(page, "#hud strong");
     await expect(page.locator(".visually-hidden")).toHaveCSS(
       "clip-path",
       "inset(50%)",

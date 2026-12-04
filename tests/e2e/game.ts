@@ -93,6 +93,13 @@ export async function screenshot(page: Page, name: string) {
     .toMatchSnapshot(name);
 }
 
+export async function canvasSnapshot(page: Page, name: string) {
+  const scene = await page.locator("#world canvas").evaluate((canvas) => {
+    return (canvas as HTMLCanvasElement).toDataURL();
+  });
+  expect.soft(Buffer.from(scene.split(",")[1], "base64")).toMatchSnapshot(name);
+}
+
 export function readPixels(
   page: Page,
   region: { x: number; y: number; width: number; height: number },

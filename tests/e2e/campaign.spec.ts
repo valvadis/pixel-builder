@@ -301,7 +301,7 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
     // Whitespace between HUD blocks depends on the browser's layout.
     const hudText = await hud.innerText();
     expect(hudText.replace(/\s+/g, " ").trim()).toBe(
-      level.name + " CZAS 00:00 CEGŁY 0 / " + level.blueprint.length,
+      level.name + " 00:00 0 / " + level.blueprint.length,
     );
     await expect(hud).not.toContainText(
       /REKORD|wynik|punkt|poza obrysem|błęd|brakując|nadmiar|poprawn/i,
@@ -543,7 +543,8 @@ test("niestandardowy pad, ukrycie karty i przerwanie gry na drugim poziomie", as
     document.dispatchEvent(new Event("visibilitychange"));
     window.testFrames(5);
   });
-  await expectCrewPause(page, /Gra zatrzymana po opuszczeniu okna\./);
+  await expectCrewPause(page);
+  await expect(stage(page)).not.toContainText(/opuszczeniu okna/i);
   await tap(page, 0, 15);
   await tap(page, 0, 0);
   await expectInterruption(page);

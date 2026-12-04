@@ -142,7 +142,8 @@ test("dwie osoby budują z klawiatury, wznawiają ten sam mur i zaczynają nową
   await page.keyboard.up("ArrowUp");
   expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  await expectCrewPause(page, /Gra zatrzymana po opuszczeniu okna\./);
+  await expectCrewPause(page);
+  await expect(stage(page)).not.toContainText(/opuszczeniu okna/i);
   await chooseWithKeyboard(page, "resume");
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
   await expect(page.locator("#progress")).toHaveText(

@@ -31,7 +31,7 @@ Dotknij przycisku akcji, żeby wziąć, położyć albo odzyskać cegłę. Przy 
 2. Pobierz cegłę z jednego z bocznych magazynów. Możesz murować na całej szerokości wybranego piętra. Każde mieści dwa rzędy. Dolny opiera się na podeście. Aby ułożyć górną cegłę, najpierw umieść dolną w tej samej kolumnie.
 3. Złoty celownik wskazuje miejsce montażu. Jedno naciśnięcie stawia cegłę w zasięgu 16 pikseli. Jeśli montaż jest poza zasięgiem, możesz tym samym przyciskiem podać ją partnerowi z wolnymi rękami lub odłożyć do magazynu.
 4. Każdą ułożoną cegłę możesz zdjąć pustymi rękami i przenieść. Wróć na jej piętro i naciśnij interakcję. Gdy w kolumnie leżą dwie cegły, zdejmij najpierw górną.
-5. Wszystkie cegły wyglądają jednakowo. Na HUD widać nazwę budowli, czas i licznik **CEGŁY**. Pierwsza liczba podaje, ile cegieł stoi, a druga, ile przewiduje projekt. Porównaj mur z planem przy tablicy. Gdy położenie wszystkich cegieł się zgadza, wejdźcie na lądowisko oznaczone literą H.
+5. Wszystkie cegły wyglądają jednakowo. Na HUD widać nazwę budowli, czas i licznik cegieł. Pierwsza liczba podaje, ile cegieł stoi, a druga, ile przewiduje projekt. Porównaj mur z planem przy tablicy. Gdy położenie wszystkich cegieł się zgadza, wejdźcie na lądowisko oznaczone literą H.
 
 Po odlocie śmigłowca zobaczysz medal, „Gratulacje!”, nazwę budowli i czas misji. Pomiar zatrzymuje się po wejściu ekipy na lądowisko i na czas pauzy. Potwierdź przez **Enter** lub **A** na padzie, aby wrócić do menu głównego. Wybierz **Graj**, aby ponownie otworzyć ekran ekipy i rozpocząć dowolną misję. Podłączone pady zachowują przypisania do graczy.
 
@@ -45,6 +45,10 @@ Na liście plansz przy każdej ukończonej budowli widać medal i najlepszy czas
 - **Pies.** Wbiega zza krawędzi placu i przesuwa drabinę o jedną kolumnę, nawet w obecności budowniczych na ziemi. Przytrzymanie uchwytu chroni koła. Upadek ze szczebli jest bezpieczny, a oba magazyny są dostępne przez cały etap.
 
 Trafienie paletą lub piorunem odbiera niesioną cegłę. Przez 1,5 sekundy od trafienia postać miga i może bezpiecznie wrócić do pracy. Zbudowany mur zachowuje postęp.
+
+## Dzień, noc i ptaki
+
+Każda budowa zaczyna się za dnia. Po 45 sekundach tło stopniowo ciemnieje. Noc zaczyna się po minucie, a po dwóch minutach wraca dzień. Co jakiś czas dwa ptaki siadają przy krawędzi placu i zrywają się do lotu, gdy podejdzie budowniczy. Zmiany oświetlenia i ruch ptaków zatrzymują się podczas pauzy.
 
 ## Pięć budowli
 
@@ -68,7 +72,7 @@ Czerwony **×** na ekranie ekipy otwiera potwierdzenie przerwania gry. W potwier
 
 ## Pady, klawiatura i telewizor
 
-Podłącz komputer przez HDMI do telewizora, otwórz grę w przeglądarce desktopowej i podłącz jeden lub dwa pady USB/Bluetooth. Na ekranie ekipy naciśnij przycisk na każdym padzie w kolejności graczy. Po rozłączeniu przypisanego pada, utracie fokusu lub ukryciu karty gra zatrzymuje się i wyświetla przyczynę. Po ponownym podłączeniu pada naciśnij na nim przycisk, aby przypisać go do gracza. Wybierz zielony **✓** na ekranie ekipy, aby kontynuować. Można również wznowić grę z klawiatury.
+Podłącz komputer przez HDMI do telewizora, otwórz grę w przeglądarce desktopowej i podłącz jeden lub dwa pady USB/Bluetooth. Na ekranie ekipy naciśnij przycisk na każdym padzie w kolejności graczy. Po rozłączeniu przypisanego pada, utracie fokusu lub ukryciu karty gra zatrzymuje się i otwiera ekran ekipy. Po rozłączeniu kontrolera ekran wskazuje odłączonego pada. Po ponownym podłączeniu pada naciśnij na nim przycisk, aby przypisać go do gracza. Wybierz zielony **✓** na ekranie ekipy, aby kontynuować. Można również wznowić grę z klawiatury.
 
 W ustawieniach można zmienić klawisze obu osób, martwą strefę analogu (domyślnie 25%) i pełny ekran. Przełącznik **Dźwięk** steruje efektami, a **Muzyka** zapętlonym utworem w tle. Muzyka jest domyślnie włączona. Martwa strefa pomija niewielkie wychylenia lewego drążka. Domyślne 25% oznacza, że ruch w danym kierunku zaczyna się po przekroczeniu 25% na odpowiedniej osi. Zwiększenie wartości pomaga, gdy drążek sam wysyła sygnał w spoczynku. Blokada zapisu pozwala grać z ustawieniami w pamięci. Przy ghostingu fizycznej klawiatury zmień zestaw klawiszy lub użyj pada.
 

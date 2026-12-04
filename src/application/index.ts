@@ -4,9 +4,11 @@ import {
   parkedX,
   spawnPlayer,
   FLIGHT_TICKS,
+  INITIAL_BIRDS,
   INITIAL_DOG,
   NEUTRAL,
   playTick,
+  TICKS_PER_SECOND,
 } from "../domain";
 import type {
   Commands,
@@ -17,7 +19,6 @@ import type {
   CrewSize,
 } from "../domain";
 
-export const TICKS_PER_SECOND = 60;
 const STEP_MS = 1000 / TICKS_PER_SECOND;
 function initial(
   level: LevelDefinition,
@@ -27,6 +28,7 @@ function initial(
 ): GameState {
   return {
     phase,
+    birds: INITIAL_BIRDS,
     holdTicks: [0, 0],
     dog: INITIAL_DOG,
     ladder: { x: level.ladder.x, heldBy: null },

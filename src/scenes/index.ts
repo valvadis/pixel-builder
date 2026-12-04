@@ -6,7 +6,12 @@ import {
   titlePanorama,
 } from "../adapters/art";
 import { createAudio, loadAudio } from "../adapters/audio";
-import type { GameEvent, GameState, LevelDefinition } from "../domain";
+import {
+  nightBlend,
+  type GameEvent,
+  type GameState,
+  type LevelDefinition,
+} from "../domain";
 import type { CrewAppearance } from "../config";
 
 export interface FrameView {
@@ -89,6 +94,7 @@ export function createGame(
   class Game extends Phaser.Scene {
     private texture!: Phaser.Textures.CanvasTexture;
     private readonly background = document.createElement("canvas");
+    private readonly night = document.createElement("canvas");
     private readonly construction = document.createElement("canvas");
     private level: LevelDefinition | undefined;
     private painted: GameState | undefined;
@@ -99,7 +105,7 @@ export function createGame(
     }
     create() {
       this.texture = surface(this, "construction");
-      for (const layer of [this.background, this.construction]) {
+      for (const layer of [this.background, this.night, this.construction]) {
         layer.width = 320;
         layer.height = 240;
       }
@@ -111,8 +117,10 @@ export function createGame(
       if (!levelChanged && this.painted === view.state) return;
       if (levelChanged) {
         const paper = this.background.getContext("2d");
-        if (!paper) throw new Error("Brak obsługi Canvas 2D");
+        const night = this.night.getContext("2d");
+        if (!paper || !night) throw new Error("Brak obsługi Canvas 2D");
         paintSite(paper, view.level, view.state.levelIndex);
+        paintSite(night, view.level, view.state.levelIndex, true);
         this.animation = new SiteAnimation();
         this.level = view.level;
       }
@@ -125,13 +133,26 @@ export function createGame(
       ) {
         const paper = this.construction.getContext("2d");
         if (!paper) throw new Error("Brak obsługi Canvas 2D");
-        // Each change in masonry or preview visibility starts from a clean work area.
-        paper.drawImage(this.background, 0, 0);
+        paper.clearRect(
+          0,
+          0,
+          this.construction.width,
+          this.construction.height,
+        );
         paintCells(paper, view.level, view.state.filled, preview);
       }
-      this.texture.context.drawImage(this.construction, 0, 0);
+      const paper = this.texture.context;
+      const blend = nightBlend(view.state.ticks);
+      paper.drawImage(blend === 1 ? this.night : this.background, 0, 0);
+      if (blend > 0 && blend < 1) {
+        paper.save();
+        paper.globalAlpha = blend;
+        paper.drawImage(this.night, 0, 0);
+        paper.restore();
+      }
+      paper.drawImage(this.construction, 0, 0);
       this.animation.paint(
-        this.texture.context,
+        paper,
         view.level,
         view.state,
         view.events,

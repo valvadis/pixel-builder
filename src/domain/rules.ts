@@ -9,6 +9,7 @@ import {
 } from "./hazards";
 import type { PalletState } from "./hazard-types";
 import { advanceDog, dogShove, INITIAL_DOG } from "./dog";
+import { advanceBirds } from "./birds";
 import type {
   BuildSlot,
   Commands,
@@ -312,6 +313,7 @@ export function playTick(
   return {
     state: {
       ...state,
+      birds: advanceBirds(state.birds, level, players),
       holdTicks,
       dog,
       hazards,

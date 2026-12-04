@@ -53,6 +53,11 @@ export interface PlayerState extends Point {
   readonly forcedFall: boolean;
 }
 export type Phase = "menu" | "playing" | "paused" | "levelComplete";
+export interface BirdFlockState {
+  readonly phase: "away" | "arriving" | "perched" | "leaving";
+  readonly side: -1 | 1;
+  readonly remaining: number;
+}
 export type DogState = {
   readonly side: "left" | "right";
   readonly remaining: number;
@@ -68,6 +73,7 @@ export interface LadderState {
   readonly heldBy: PlayerId | null;
 }
 export interface GameState {
+  readonly birds: BirdFlockState;
   readonly dog: DogState;
   readonly ladder: LadderState;
   readonly hazards: HazardState;

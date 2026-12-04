@@ -254,3 +254,43 @@ export function levelSky(p: Paper, index: number) {
   cityBlocks(p, 188, 36 + index * 16, ink.plum);
   cityBlocks(p, 202, index * 20, ink.night, ink.earth);
 }
+
+export function nightSky(p: Paper, index: number) {
+  const sky = "#171D36";
+  rect(p, 0, 0, 320, 240, sky);
+  const moonX = index % 2 ? 26 : 292;
+  const moonY = 59 + index * 3;
+  moonDisk(p, moonX, moonY, 8, "#B8C6D9");
+  moonDisk(p, moonX + 4, moonY - 3, 7, sky);
+  for (const [x, y] of [
+    [15, 44],
+    [45, 70],
+    [76, 39],
+    [184, 42],
+    [258, 37],
+    [278, 85],
+    [306, 43],
+  ]) {
+    rect(p, x, y, 2, 1, "#586785");
+  }
+  star(p, index % 2 ? 42 : 278, moonY - 12, "#8793AC");
+  const horizon = 126 + (index % 3) * 4;
+  rect(p, 0, horizon, 320, 16, "#282A4A");
+  rect(p, 0, horizon + 16, 320, 34, "#3A344E");
+  cityBlocks(p, 172, index * 12, "#373B59");
+  cityBlocks(p, 188, 36 + index * 16, "#302C45");
+  cityBlocks(p, 202, index * 20, "#212741", "#8B705A");
+}
+
+function moonDisk(
+  p: Paper,
+  x: number,
+  y: number,
+  radius: number,
+  color: string,
+) {
+  for (let row = 1 - radius; row < radius; row++) {
+    const half = Math.floor(Math.sqrt(radius ** 2 - row ** 2));
+    rect(p, x - half, y + row, 2 * half + 1, 1, color);
+  }
+}

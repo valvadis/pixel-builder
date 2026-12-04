@@ -1,4 +1,4 @@
-import { TICKS_PER_SECOND } from "../application";
+import { TICKS_PER_SECOND } from "../domain";
 
 export function formatDuration(ticks: number): string {
   const seconds = Math.floor(ticks / TICKS_PER_SECOND);
