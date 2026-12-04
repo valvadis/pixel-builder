@@ -2,6 +2,7 @@ export type Seat = 0 | 1;
 export const controls = ["left", "right", "up", "down", "action"] as const;
 export type Control = (typeof controls)[number];
 export type Bindings = [Record<Control, string>, Record<Control, string>];
+export type KeyBindingError = "unsupported" | "taken";
 
 export function defaultBindings(): Bindings {
   return [
@@ -44,28 +45,27 @@ export function assignKey(
   seat: Seat,
   control: Control,
   code: string,
-): string | null {
-  if (!usable.test(code))
-    return "Wybierz literę, cyfrę, znak, strzałkę, Shift, Enter lub spację.";
+): KeyBindingError | null {
+  if (!usable.test(code)) return "unsupported";
   if (
     bindings.some((keys, i) =>
       controls.some((c) => (i !== seat || c !== control) && keys[c] === code),
     )
   )
-    return "Ten klawisz jest już przypisany.";
+    return "taken";
   bindings[seat][control] = code;
   return null;
 }
 
-export function keyLabel(code: string): string {
+export function keyLabel(
+  code: string,
+  names: Readonly<Record<string, string>> = {},
+): string {
   const aliases: Record<string, string> = {
     ArrowLeft: "←",
     ArrowRight: "→",
     ArrowUp: "↑",
     ArrowDown: "↓",
-    ShiftRight: "Prawy Shift",
-    ShiftLeft: "Lewy Shift",
-    Space: "Spacja",
     Comma: ",",
     Period: ".",
     Slash: "/",
@@ -77,6 +77,8 @@ export function keyLabel(code: string): string {
     BracketRight: "]",
   };
   return (
-    aliases[code] ?? code.replace(/^(Key|Digit)/, "").replace("Numpad", "Num ")
+    names[code] ??
+    aliases[code] ??
+    code.replace(/^(Key|Digit)/, "").replace("Numpad", "Num ")
   );
 }

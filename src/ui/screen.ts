@@ -1,12 +1,12 @@
 import type { GameState, LevelDefinition } from "../domain";
 import { workerPortrait } from "../adapters/art";
-import type { Appearance } from "../config";
 import { controls, keyLabel, type InputHub } from "../adapters/input";
 import type { Settings } from "../adapters/storage";
 import { icon, type Icon } from "./icons";
 import { medalIcon } from "./medals";
 import { formatDuration } from "./duration";
 import { manualHTML } from "./manual";
+import { levelName, messages } from "./messages";
 
 export type Screen =
   | "home"
@@ -33,36 +33,27 @@ type Options = {
 };
 const btn = (id: string, label: string, symbol: Icon, hint = "") =>
   `<button class="choice" data-id="${id}">${icon(symbol)}<span>${label}</span>${hint ? `<kbd>${hint}</kbd>` : ""}</button>`;
-const labels = {
-  left: "W lewo",
-  right: "W prawo",
-  up: "W górę",
-  down: "W dół",
-  action: "Interakcja",
-};
 const action = (id: string, label: string, symbol: "check" | "cross") =>
   `<button class="panel-action ${symbol}" data-id="${id}" title="${label}" aria-label="${label}">${icon(symbol)}</button>`;
 const actions = (...buttons: string[]) =>
   `<div class="action-row">${buttons.join("")}</div>`;
-const back = () => actions(action("back", "Wróć", "cross"));
 const panel = (title: string, body: string) =>
   `<section class="panel"><h2>${title}</h2>${body}</section>`;
-const characterNames: Record<Appearance, string> = {
-  blue: "Brygadzista",
-  gold: "Górniczka",
-  mint: "Ogrodnik",
-  violet: "Mechaniczka",
-  red: "Ratownik",
-};
 export function screenHTML(o: Options): string {
   const { screen, hub, settings, state, level } = o;
+  const { language } = settings;
+  const text = messages[language];
+  const back = () => actions(action("back", text.back, "cross"));
+  const onOff = (enabled: boolean) => (enabled ? text.on : text.off);
+  const labelKey = (code: string) => keyLabel(code, text.keys.names);
+  const reset = screen === "reset-settings";
   const pad = hub.lastDevice === "pad";
   switch (screen) {
     case "home":
       return `<div class="titleblock"><h1><img alt="Pixel Builders" src="./title.png"></h1></div>
- <nav class="homemenu">${btn("play", "Graj", "play", pad ? "A" : "ENTER")}${btn("settings", "Ustawienia", "gear")}${btn("manual", "Instrukcja", "brick")}</nav>`;
+ <nav class="homemenu">${btn("play", text.play, "play", pad ? "A" : "ENTER")}${btn("settings", text.settings, "gear")}${btn("manual", text.instructions, "brick")}</nav>`;
     case "manual":
-      return manualHTML(o.manualPage, hub.bindings, o.levels, hub.lastDevice);
+      return manualHTML(o.manualPage, hub.bindings, o.levels, language);
     case "join": {
       const paused = state.phase === "paused";
       const seats = ([0, 1] as const).slice(0, settings.crew).map((i) => {
@@ -74,30 +65,30 @@ export function screenHTML(o: Options): string {
                 hub.bindings[i].right,
                 hub.bindings[i].action,
               ]
-                .map(keyLabel)
+                .map(labelKey)
                 .join(" · ")
-            : "Krzyżak · A";
+            : text.crew.padControls;
         const look = settings.appearances[i];
-        return `<button class="choice seat" data-id="appearance-${i}" aria-label="Gracz ${i + 1}, wygląd: ${characterNames[look]}">
+        return `<button class="choice seat" data-id="appearance-${i}" aria-label="${text.player(i + 1)}, ${text.crew.appearance}: ${text.crew.appearances[look]}">
           <img alt="" src="${workerPortrait(look)}">
-          <span><b>Gracz ${i + 1}</b><strong>${characterNames[look]}</strong><small>${padIndex === null ? controlHint : "Pad " + (padIndex + 1) + " · " + controlHint}</small></span>
+          <span><b>${text.player(i + 1)}</b><strong>${text.crew.appearances[look]}</strong><small>${padIndex === null ? controlHint : text.crew.pad + " " + (padIndex + 1) + " · " + controlHint}</small></span>
         </button>`;
       });
       return panel(
-        paused ? "Ekipa" : "Zbierz ekipę",
+        paused ? text.crew.title : text.crew.lobby,
         `
         <div class="seats ${settings.crew === 1 ? "solo" : ""}">${seats.join("")}</div>
-        ${btn("crew", "Drugi gracz", "people", settings.crew === 2 ? "WŁ." : "WYŁ.")}
-        ${btn("keys", "Zmień klawisze", "key")}
+        ${btn("crew", text.crew.second, "people", onOff(settings.crew === 2))}
+        ${btn("keys", text.options.keys, "key")}
         <p class="notice" role="status">${o.notice}</p>
         ${
           paused
             ? actions(
-                action("resume", "Wznów grę", "check"),
-                action("interrupt", "Przerwij grę", "cross"),
+                action("resume", text.crew.resume, "check"),
+                action("interrupt", text.crew.quit, "cross"),
               )
-            : `<button class="choice level-picker" data-id="levels"><span>Poziom</span><strong>${o.levels[o.selectedLevelIndex].name}</strong>${icon("play")}</button>
-             ${actions(action("start", "Rozpocznij budowę", "check"), action("back", "Wróć do menu", "cross"))}`
+            : `<button class="choice level-picker" data-id="levels"><span>${text.levels.label}</span><strong>${levelName(o.levels[o.selectedLevelIndex], language)}</strong>${icon("play")}</button>
+             ${actions(action("start", text.crew.start, "check"), action("back", text.crew.back, "cross"))}`
         }
       `,
       );
@@ -107,77 +98,76 @@ export function screenHTML(o: Options): string {
         const medal = settings.medals[entry.id];
         const time =
           typeof medal === "number"
-            ? `<span class="best-time"><span class="visually-hidden">Najlepszy czas </span>${formatDuration(medal)}</span>`
+            ? `<span class="best-time"><span class="visually-hidden">${text.levels.bestTime} </span>${formatDuration(medal)}</span>`
             : "";
-        return `<button class="choice level-option" aria-pressed="${i === o.selectedLevelIndex}" data-id="level-${i}">
-        <span class="level-number">${i + 1}</span><span>${entry.name}</span><span class="level-medals">${medal ? medalIcon() : ""}${time}</span>
+        return `<button class="choice level-option" data-id="level-${i}">
+        <span class="level-number">${i + 1}</span><span>${levelName(entry, language)}</span><span class="level-medals">${medal ? medalIcon(text.levels.medal) : ""}${time}</span>
       </button>`;
       });
       return panel(
-        "Wybierz poziom",
+        text.levels.select,
         `
         <div class="level-options">${rows.join("")}</div>
-        ${actions(action("select-level", "Zatwierdź poziom", "check"), action("back", "Anuluj wybór", "cross"))}
+        ${back()}
       `,
       );
     }
     case "settings":
       return panel(
-        "Ustawienia",
+        text.settings,
         [
           btn(
             "mute",
-            "Dźwięk",
+            text.options.sound,
             settings.muted ? "mute" : "sound",
-            settings.muted ? "WYŁ." : "WŁ.",
+            onOff(!settings.muted),
           ),
-          btn("music", "Muzyka", "music", settings.music ? "WŁ." : "WYŁ."),
+          btn("music", text.options.music, "music", onOff(settings.music)),
           btn(
             "zone",
-            "Martwa strefa analogu",
+            text.options.deadzone,
             "target",
             Math.round(hub.deadzone * 100) + "%",
           ),
-          btn("keys", "Zmień klawisze", "key"),
-          btn("fullscreen", "Pełny ekran", "expand"),
-          btn("reset-settings", "Przywróć ustawienia domyślne", "reset"),
-          btn("reset-medals", "Wyczyść medale", "medal"),
+          btn("keys", text.options.keys, "key"),
+          btn("fullscreen", text.options.fullscreen, "expand"),
+          btn("language", text.options.language, "language", text.languageName),
+          btn("reset-settings", text.options.reset, "reset"),
+          btn("reset-medals", text.options.wipe, "medal"),
           back(),
         ].join(""),
       );
     case "reset-settings":
     case "reset-medals":
       return panel(
-        screen === "reset-settings"
-          ? "Przywrócić ustawienia domyślne?"
-          : "Usunąć wszystkie medale?",
-        `<p>${screen === "reset-settings" ? "Przywrócisz domyślne sterowanie, dźwięk, muzykę i ekipę. Zachowasz medale i czasy." : "Usuniesz medale i najlepsze czasy ze wszystkich pięciu plansz."}</p>${actions(action("confirm-reset", "Zatwierdź", "check"), action("cancel-reset", "Anuluj", "cross"))}`,
+        reset ? text.options.resetTitle : text.options.wipeTitle,
+        `<p>${reset ? text.options.resetInfo : text.options.wipeInfo}</p>${actions(action("confirm-reset", text.confirm, "check"), action("cancel-reset", text.cancel, "cross"))}`,
       );
     case "keys":
       return panel(
-        "Przypisanie klawiszy",
-        `<div class="keygrid">${([0, 1] as const).map((i) => `<div><h3>Gracz ${i + 1}</h3>${controls.map((k) => btn("bind-" + i + "-" + k, labels[k], k, keyLabel(hub.bindings[i][k]))).join("")}</div>`).join("")}</div><p id="keynotice" role="status">${o.notice || "Wybierz akcję i naciśnij nowy klawisz."}</p>${back()}`,
+        text.keys.title,
+        `<div class="keygrid">${([0, 1] as const).map((i) => `<div><h3>${text.player(i + 1)}</h3>${controls.map((k) => btn("bind-" + i + "-" + k, text.keys.controls[k], k, labelKey(hub.bindings[i][k]))).join("")}</div>`).join("")}</div><p id="keynotice" role="status">${o.notice || text.keys.prompt}</p>${back()}`,
       );
     case "pause":
       return panel(
-        "Czy chcesz przerwać grę?",
+        text.exit.question,
         actions(
-          action("exit", "Tak, przerwij grę", "check"),
-          action("back", "Nie, wróć do ekipy", "cross"),
+          action("exit", text.exit.yes, "check"),
+          action("back", text.exit.no, "cross"),
         ),
       );
     case "result":
       return `<section class="panel">
-        <div class="award">${medalIcon()}<div class="award-copy">
-          <h2>Gratulacje!</h2><p>${level.name} · <span id="result-time">${formatDuration(state.ticks)}</span></p>
+        <div class="award">${medalIcon(text.levels.medal)}<div class="award-copy">
+          <h2>${text.congratulations}</h2><p>${levelName(level, language)} · <span id="result-time">${formatDuration(state.ticks)}</span></p>
         </div></div>
-        ${actions(action("home", "Wróć do menu głównego", "check"))}
+        ${actions(action("home", text.home, "check"))}
       </section>`;
     case "play":
-      return `<div id="hud"><strong class="name">${level.name}</strong>
+      return `<div id="hud"><strong class="name">${levelName(level, language)}</strong>
         <div class="hud-metrics">
-          <strong id="build-clock" role="timer" aria-label="Czas budowy">${formatDuration(state.ticks)}</strong>
-          <div role="group" aria-label="Licznik cegieł"><strong id="progress">${state.filled.length} / ${level.blueprint.length}</strong></div>
+          <strong id="build-clock" role="timer" aria-label="${text.hud.clock}">${formatDuration(state.ticks)}</strong>
+          <div role="group" aria-label="${text.hud.bricks}"><strong id="progress">${state.filled.length} / ${level.blueprint.length}</strong></div>
         </div>
       </div><div class="visually-hidden"><span id="builder-1" role="img"></span><span id="builder-2" role="img"></span><span id="site-status" role="status"></span><span id="storm-status" role="status"></span></div>`;
   }

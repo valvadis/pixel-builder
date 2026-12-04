@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Otwórz adres podany przez Vite. **Graj** otwiera wybór postaci i planszy. **Instrukcja** pokazuje sterowanie, zasady budowy i przeszkody. Gra obsługuje wspólną klawiaturę, dwa pady i pełny ekran.
+Otwórz adres podany przez Vite. **Graj** otwiera wybór postaci i planszy. **Instrukcja** pokazuje sterowanie, zasady budowy i przeszkody. Gra obsługuje wspólną klawiaturę, dwa pady i pełny ekran. Wybierz polski lub angielski w menu **Ustawienia → Język**. Gra zapamięta wybór na kolejne uruchomienia.
 
 ## Sterowanie
 

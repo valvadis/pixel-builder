@@ -146,7 +146,6 @@ h1 img {
 .choice:focus svg {
   color: #432d40;
 }
-/* A selected starting level and the current focus remain distinguishable. */
 .level-options {
   display: grid;
   gap: calc(1.5 * var(--u));
@@ -158,10 +157,6 @@ h1 img {
   border-right: calc(0.5 * var(--u)) solid currentColor;
   padding-right: calc(2 * var(--u));
   font-family: "Courier New", monospace;
-}
-.level-option[aria-pressed="true"] {
-  border-color: #83ed92;
-  box-shadow: inset 0 0 0 calc(0.65 * var(--u)) #83ed92;
 }
 .level-medals {
   display: inline-flex;
@@ -303,7 +298,6 @@ kbd {
 }
 .manual-panel {
   width: 86%;
-  min-height: calc(145 * var(--u));
   align-content: start;
   gap: calc(4 * var(--u));
   font-size: calc(5.2 * var(--u));
@@ -314,11 +308,16 @@ kbd {
   border-bottom: calc(0.7 * var(--u)) solid #ad8b75;
 }
 .manual-body {
+  height: calc(91 * var(--u));
+  display: grid;
+  align-content: start;
+  gap: calc(4 * var(--u));
+}
+.manual-columns {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   gap: calc(6 * var(--u));
   align-items: start;
-  min-height: calc(86 * var(--u));
 }
 .manual-illustration {
   overflow: hidden;
@@ -423,11 +422,7 @@ kbd {
   color: #302339;
 }
 .page-arrow:disabled {
-  opacity: 0.4;
-}
-.manual-shortcuts {
-  color: #dbc5d4;
-  font-size: calc(4.2 * var(--u));
+  visibility: hidden;
 }
 .notice {
   color: #d8b8ba;

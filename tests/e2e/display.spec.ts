@@ -114,7 +114,7 @@ for (const [width, height] of [
     await expect(page.locator('[data-id="start"]')).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(stage).toHaveAttribute("data-screen", "play");
-    await expect(page.locator("#hud")).toContainText("City Hall");
+    await expect(page.locator("#hud")).toContainText("Ratusz");
     for (const [i, spawn] of levels[0].spawns.entries()) {
       await expectWorkerAt(page, i + 1, spawn);
       await expectHands(page, i + 1, false);
@@ -209,7 +209,7 @@ for (const path of ["./", "./gry/pixel-builders/"]) {
     await chooseWithKeyboard(page, "play");
     await expect(page.locator("#stage")).toHaveAttribute("data-screen", "join");
     await chooseWithKeyboard(page, "start");
-    await expect(page.locator("#hud")).toContainText("City Hall");
+    await expect(page.locator("#hud")).toContainText("Ratusz");
     // Boot loads all art and sound before gameplay; keyboard and audio remain local.
     await context.setOffline(true);
     await page.keyboard.press("Enter");

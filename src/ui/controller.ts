@@ -16,6 +16,9 @@ import { APPEARANCES, BOARD } from "../config";
 import { screenHTML, type Screen } from "./screen";
 import { MANUAL_PAGE_COUNT } from "./manual";
 import { updateHud } from "./hud";
+import { messages, type Messages } from "./messages";
+
+type PadNotice = "padUnavailable" | "padNonstandard";
 
 export function createInterface(
   session: GameSession,
@@ -29,14 +32,13 @@ export function createInterface(
     toast = el("toast");
   stage.addEventListener("pointerdown", (event) => event.preventDefault());
   let screen: Screen = "home",
-    notice = "",
-    padNotice = "";
+    notice = "";
+  let padNotice: PadNotice | undefined;
   let pausedFor: "reconnected" | Seat | undefined;
   let keysFrom: "settings" | "join" = "settings";
   let renderDevice = hub.lastDevice;
   let lastToast = 0;
   let selectedLevelIndex = 0;
-  let pendingLevelIndex = 0;
   let manualPage = 0;
   function resize() {
     const portWidth = window.innerWidth,
@@ -65,7 +67,7 @@ export function createInterface(
       if (document.fullscreenElement) await document.exitFullscreen();
       else await el("cabinet").requestFullscreen();
     } catch {
-      flash("Wybierz pełny ekran klawiszem Enter lub użyj F11.");
+      flash(messages[settings.language].options.fullscreenHint);
     }
   }
   function buttons() {
@@ -78,13 +80,16 @@ export function createInterface(
       ? options.find((button) => button.dataset.id === "back")
       : options[0];
   }
-  function crewNotice() {
-    if (typeof pausedFor === "number")
-      return "Odłączono pad gracza " + (pausedFor + 1) + ".";
-    if (pausedFor === "reconnected") return "Pad przypisany.";
-    return padNotice;
+  function crewNotice({ crew }: Messages) {
+    if (typeof pausedFor === "number") return crew.padLost(pausedFor + 1);
+    if (pausedFor === "reconnected") return crew.padJoined;
+    return padNotice ? crew[padNotice] : "";
   }
   function draw(focus?: string) {
+    const { language } = settings;
+    const text = messages[language];
+    document.documentElement.lang = language;
+    document.title = text.pageTitle;
     renderDevice = hub.lastDevice;
     stage.dataset.screen = screen;
     const previous =
@@ -99,18 +104,15 @@ export function createInterface(
       state: session.state,
       level: session.level,
       levels: session.levels,
-      selectedLevelIndex:
-        screen === "levels" ? pendingLevelIndex : selectedLevelIndex,
+      selectedLevelIndex,
       manualPage,
-      notice: screen === "join" ? crewNotice() : notice,
+      notice: screen === "join" ? crewNotice(text) : notice,
     });
     if (screen === "levels" || screen === "settings" || screen === "keys") {
       const hint = document.createElement("div");
       hint.className = "navhint";
       hint.textContent =
-        hub.lastDevice === "pad"
-          ? "✚ WYBÓR  ·  A OK  ·  B WRÓĆ"
-          : "STRZAŁKI  ·  ENTER OK  ·  ESC WRÓĆ";
+        hub.lastDevice === "pad" ? text.padNav : text.keyboardNav;
       ui.append(hint);
     }
     const options = buttons();
@@ -119,7 +121,7 @@ export function createInterface(
     )?.focus({
       preventScroll: true,
     });
-    if (screen === "play") updateHud(ui, session);
+    if (screen === "play") updateHud(ui, session, text);
   }
   function go(next: Screen, message = "", focus?: string) {
     screen = next;
@@ -164,17 +166,13 @@ export function createInterface(
       selectedLevelIndex = 0;
       go("join", "", "start");
     } else if (id === "levels") {
-      pendingLevelIndex = selectedLevelIndex;
       go("levels", "", "level-" + selectedLevelIndex);
     } else if (id.startsWith("level-")) {
       const index = session.levels.findIndex((_, i) => id === "level-" + i);
       if (index >= 0) {
-        pendingLevelIndex = index;
-        draw("select-level");
+        selectedLevelIndex = index;
+        go("join", "", "start");
       }
-    } else if (id === "select-level") {
-      selectedLevelIndex = pendingLevelIndex;
-      go("join", "", "start");
     } else if (id === "manual") {
       manualPage = 0;
       go("manual");
@@ -230,6 +228,7 @@ export function createInterface(
         hub.deadzone = defaults.deadzone;
         Object.assign(settings, defaults, {
           bindings: hub.bindings,
+          language: settings.language,
           medals: settings.medals,
         });
         store.save(settings);
@@ -250,14 +249,19 @@ export function createInterface(
         zones[(zones.indexOf(hub.deadzone) + 1) % zones.length];
       store.save(settings);
       draw(id);
+    } else if (id === "language") {
+      settings.language = settings.language === "pl" ? "en" : "pl";
+      store.save(settings);
+      toast.textContent = "";
+      draw(id);
     } else if (id === "fullscreen") void fullscreen();
     else if (id.startsWith("bind-")) {
       const [, seat, control] = id.split("-");
       if (!controls.includes(control as Control)) return;
-      el("keynotice").textContent =
-        "Naciśnij nowy klawisz. Esc lub B na padzie anuluje.";
+      const text = messages[settings.language].keys;
+      el("keynotice").textContent = text.listening;
       hub.capture(seat === "0" ? 0 : 1, control as Control, (error) => {
-        notice = error ?? "Zapisano przypisanie.";
+        notice = text[error ?? "saved"];
         store.save(settings);
         draw(id);
       });
@@ -285,10 +289,10 @@ export function createInterface(
       input = hub.poll(now, context, settings.crew);
     if (toast.textContent && now - lastToast > 6000) toast.textContent = "";
     const status = input.unavailable
-      ? "Brak Gamepad API. Zagrajcie na klawiaturze w przeglądarce komputera."
+      ? "padUnavailable"
       : input.nonstandard
-        ? "Niestandardowy pad. Użyj klawiatury lub pada z mapowaniem standardowym."
-        : "";
+        ? "padNonstandard"
+        : undefined;
     if (
       status !== padNotice ||
       input.joined.length ||
@@ -320,7 +324,7 @@ export function createInterface(
         if (session.state.phase === "levelComplete") {
           store.award(settings, session.level.id, session.state.ticks);
           go("result", "", "home");
-        } else updateHud(ui, session);
+        } else updateHud(ui, session, messages[settings.language]);
       }
     } else if (!hub.capturing) {
       if (input.back) back();

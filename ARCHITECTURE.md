@@ -55,9 +55,11 @@ Cykl oświetlenia ma 7200 kroków. Ptaki mają cztery fazy, od oczekiwania przez
 
 ## Zapis ustawień i odznaczeń
 
-Adapter localStorage zapisuje sterowanie, ekipę, muzykę i dźwięk pod kluczem `pixel-builders/v1`. Zapis ukończenia z pomiarem ma postać `pixel-builders/medals/<id-budowli>/time-<ticki>`. Adapter odczytuje najmniejszą liczbę ticków i po poprawie wyniku usuwa poprzedni najlepszy klucz po zapisaniu nowego. Oddzielne klucze pozwalają zachować szybszy wynik przy równoczesnym ukończeniu w dwóch kartach. Nagroda zapisuje się przy przejściu do `levelComplete`. Dawne medale pozostają zaliczone bez czasu. Wyczyszczenie medali usuwa też czasy i pozostawia preferencje.
+Adapter localStorage zapisuje sterowanie, ekipę, muzykę, dźwięk i język pod kluczem `pixel-builders/v1`. Zapis ukończenia z pomiarem ma postać `pixel-builders/medals/<id-budowli>/time-<ticki>`. Adapter odczytuje najmniejszą liczbę ticków i po poprawie wyniku usuwa poprzedni najlepszy klucz po zapisaniu nowego. Oddzielne klucze pozwalają zachować szybszy wynik przy równoczesnym ukończeniu w dwóch kartach. Nagroda zapisuje się przy przejściu do `levelComplete`. Dawne medale pozostają zaliczone bez czasu. Wyczyszczenie medali usuwa też czasy i pozostawia preferencje.
 
 ## Wejście i prezentacja
+
+Warstwa UI dobiera polskie i angielskie teksty z typowanego słownika. Identyfikatory budowli pozostają wspólne dla obu języków, więc medale i czasy są dostępne po przełączeniu. Adapter wejścia zwraca kody błędów przypisania, które UI zamienia na komunikaty. Przy zmianie języka UI odświeża ekran, język dokumentu i tytuł karty.
 
 Ekran ekipy pokazuje portrety renderowane z tego samego sprite’a co postacie w grze. Jedna osoba lub dwie mogą rozpocząć misję. Domena ignoruje nieaktywne miejsce przy ruchu, interakcjach i odlocie. Adapter wejścia nie wymaga drugiego kontrolera w rozgrywce solo.
 

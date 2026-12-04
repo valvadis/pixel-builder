@@ -4,6 +4,7 @@ import {
   defaultBindings,
   type Bindings,
   type Control,
+  type KeyBindingError,
   type Seat,
 } from "./keys";
 
@@ -70,7 +71,7 @@ interface Connection {
 interface Capture {
   seat: Seat;
   control: Control;
-  done: (error: string | null) => void;
+  done: (error: KeyBindingError | "cancelled" | null) => void;
 }
 
 interface InputFrame {
@@ -133,7 +134,7 @@ export class InputHub {
       this.captureKey = undefined;
       done(
         code === "Escape"
-          ? "Zmiana anulowana."
+          ? "cancelled"
           : assignKey(this.bindings, seat, control, code),
       );
       return;
@@ -322,7 +323,7 @@ export class InputHub {
       const { done } = this.captureKey;
       this.captureKey = undefined;
       frame.back = false;
-      done("Zmiana anulowana.");
+      done("cancelled");
     }
     this.pressed.clear();
     return frame;

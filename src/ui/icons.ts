@@ -9,6 +9,8 @@ const paths = {
   mute: "M1 6h3V5h2V3h2v10H6v-2H4v-1H1z M10 5h2v2h1V5h2v2h-1v2h1v2h-2V9h-1v2h-2V9h1V7h-1z",
   music: "M6 3h4V2h5v9h-1v1h-4V9h1V8h2V5h-3v1H8v7H7v1H2v-3h1v-1h3z",
   expand: "M1 1h6v2H3v4H1z M9 1h6v6h-2V3H9z M1 9h2v4h4v2H1z M13 9h2v6H9v-2h4z",
+  language:
+    "M1 1h11v2h2v7h-3v3H9v2H7v-4H1z M3 3v6h6v1h1V8h2V3z M5 4h3v1h1v3H7V7H6v1H4V5h1z M6 5v1h1V5z",
   people: "M3 2h4v4H3z M2 7h6v1h1v6H1V8h1z M10 3h4v4h-4z M10 8h4v1h1v5h-5z",
   brick: "M1 3h14v4H1z M1 8h6v4H1z M8 8h7v4H8z",
   key: "M1 3h14v10H1z M3 5v2h2V5z M7 5v2h2V5z M11 5v2h2V5z M4 9v2h8V9z",

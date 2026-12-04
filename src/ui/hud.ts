@@ -1,8 +1,13 @@
 import type { GameSession } from "../application";
 import { BRICK_HEIGHT } from "../domain";
 import { formatDuration } from "./duration";
+import type { Messages } from "./messages";
 
-export function updateHud(ui: HTMLElement, session: GameSession) {
+export function updateHud(
+  ui: HTMLElement,
+  session: GameSession,
+  { hud, player: playerLabel }: Messages,
+) {
   const state = session.state;
   const progress = ui.querySelector<HTMLElement>("#progress")!;
   const count = state.filled.length + " / " + session.level.blueprint.length;
@@ -15,19 +20,16 @@ export function updateHud(ui: HTMLElement, session: GameSession) {
   const site = ui.querySelector<HTMLElement>("#site-status")!;
   const { prankster, pallet } = state.hazards;
   const warnings: string[] = [];
-  if (state.dog.phase === "ladder-push")
-    warnings.push("Pies jest przy kołach drabiny.");
-  if (prankster.phase === "warning")
-    warnings.push("Złodziej czai się przy cegłach.");
-  if (prankster.carrying) warnings.push("Złodziej ucieka z cegłą.");
-  else if (prankster.escape) warnings.push("Złodziej ucieka.");
+  if (state.dog.phase === "ladder-push") warnings.push(hud.dog);
+  if (prankster.phase === "warning") warnings.push(hud.thief);
+  if (prankster.carrying) warnings.push(hud.thiefWithBrick);
+  else if (prankster.escape) warnings.push(hud.thiefFleeing);
   if (pallet.phase === "warning" || pallet.phase === "down") {
     const floor = (session.level.ground.y - pallet.floorY) / (2 * BRICK_HEIGHT);
-    const place = floor === 0 ? "na parterze" : `na piętrze ${floor}`;
     warnings.push(
       pallet.phase === "warning"
-        ? `Paleta zaraz opadnie ${place}.`
-        : `Paleta zajmuje dwa miejsca ${place}.`,
+        ? hud.palletWarning(floor)
+        : hud.palletDown(floor),
     );
   }
   const report = warnings.join(" ");
@@ -36,9 +38,9 @@ export function updateHud(ui: HTMLElement, session: GameSession) {
   const storm = ui.querySelector<HTMLElement>("#storm-status")!;
   const weather =
     state.hazards.storm.phase === "warning"
-      ? "Nadciąga burza. Zejdź z dachu."
+      ? hud.storm
       : state.hazards.storm.phase === "flash"
-        ? "Piorun na dachu."
+        ? hud.lightning
         : "";
   if (storm.textContent !== weather) storm.textContent = weather;
 
@@ -47,11 +49,11 @@ export function updateHud(ui: HTMLElement, session: GameSession) {
     description.hidden = !player.active || state.evacuationTicks > 30;
     const hands =
       state.ladder.heldBy === player.id
-        ? "trzyma drabinę"
+        ? hud.gripping
         : player.carrying
-          ? "niesie cegłę"
-          : "wolne ręce";
-    const label = `Gracz ${player.id}, ${hands}`;
+          ? hud.carrying
+          : hud.emptyHands;
+    const label = `${playerLabel(player.id)}, ${hands}`;
     if (description.getAttribute("aria-label") !== label)
       description.setAttribute("aria-label", label);
   }

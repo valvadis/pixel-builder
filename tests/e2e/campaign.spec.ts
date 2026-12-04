@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { levels } from "../../src/levels";
+import { levelName } from "../../src/ui/messages";
 import {
   BRICK_HEIGHT,
   BRICK_WIDTH,
@@ -51,7 +52,7 @@ async function startNextMission(page: Page, missionIndex: number) {
   await expect(control("play")).toBeFocused();
   await tap(page, 0, 0);
   await expect(stage(page)).toHaveAttribute("data-screen", "join");
-  await expect(control("levels")).toContainText("City Hall");
+  await expect(control("levels")).toContainText("Ratusz");
   await expect(stage(page)).toContainText("Pad 1");
   await expect(stage(page)).toContainText("Pad 2");
   await expect(control("start")).toBeFocused();
@@ -62,9 +63,10 @@ async function startNextMission(page: Page, missionIndex: number) {
     for (let i = 0; i < missionIndex; i++) await tap(page, 1, 13);
     await expect(control("level-" + missionIndex)).toBeFocused();
     await tap(page, 1, 0);
-    await expect(control("select-level")).toBeFocused();
-    await tap(page, 1, 0);
-    await expect(control("levels")).toContainText(levels[missionIndex].name);
+    await expect(stage(page)).toHaveAttribute("data-screen", "join");
+    await expect(control("levels")).toContainText(
+      levelName(levels[missionIndex], "pl"),
+    );
     await expect(control("start")).toBeFocused();
   }
   await tap(page, 0, 0);
@@ -301,7 +303,7 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
     // Whitespace between HUD blocks depends on the browser's layout.
     const hudText = await hud.innerText();
     expect(hudText.replace(/\s+/g, " ").trim()).toBe(
-      level.name + " 00:00 0 / " + level.blueprint.length,
+      levelName(level, "pl") + " 00:00 0 / " + level.blueprint.length,
     );
     await expect(hud).not.toContainText(
       /REKORD|wynik|punkt|poza obrysem|błęd|brakując|nadmiar|poprawn/i,
@@ -397,9 +399,9 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
     const png = await page
       .locator("#world canvas")
       .evaluate((el) => (el as HTMLCanvasElement).toDataURL());
-    facades.push({ name: level.name, png });
+    facades.push({ name: levelName(level, "pl"), png });
     await run(page, [{ ...flight, ticks: 2 }]);
-    await congratulations(page, level.name);
+    await congratulations(page, levelName(level, "pl"));
     await expect(
       page.locator("#actions,#objective,#p1-hint,#p2-hint,#score"),
     ).toHaveCount(0);
@@ -414,7 +416,7 @@ test("dwa pady kończą pięć osobno wybranych misji i zatwierdzają gratulacje
   }
   await snapshotBuildings(page, facades);
   await startNextMission(page, 0);
-  await expect(page.locator("#hud")).toContainText("City Hall");
+  await expect(page.locator("#hud")).toContainText("Ratusz");
   await expect(page.locator("#progress")).toHaveText(
     "0 / " + levels[0].blueprint.length,
   );
@@ -461,48 +463,40 @@ test("piąta budowa czeka na potwierdzenie gratulacji mimo B i Esc", async ({
   await expect(control("level-0")).toBeFocused();
   for (const [i, level] of levels.entries()) {
     await expect(control("level-" + i)).toHaveAccessibleName(
-      new RegExp(level.name),
-    );
-    await expect(control("level-" + i)).toHaveAttribute(
-      "aria-pressed",
-      String(i === 0),
+      new RegExp(levelName(level, "pl")),
     );
   }
+  await expect(stage(page).getByRole("button")).toHaveCount(levels.length + 1);
+  await expect(stage(page).locator(".panel-action")).toHaveAccessibleName(
+    "Wróć",
+  );
+  await expect(stage(page).locator(".level-option[aria-pressed]")).toHaveCount(
+    0,
+  );
   for (let i = 1; i < levels.length; i++) await tap(page, 0, 13);
   await expect(control("level-4")).toBeFocused();
-  await tap(page, 0, 0);
-  await expect(control("level-4")).toHaveAttribute("aria-pressed", "true");
-  await expect(control("level-0")).toHaveAttribute("aria-pressed", "false");
-  await expect(control("select-level")).toBeFocused();
-  await expectActionPair(
-    page,
-    "select-level",
-    /zatwierdź poziom/i,
-    "back",
-    /anuluj|wróć/i,
-  );
   await screenshot(page, "levels.png");
-  await tap(page, 1, 0);
+  await tap(page, 0, 0);
   await expect(stage(page)).toHaveAttribute("data-screen", "join");
-  await expect(stage(page)).toContainText("Memorial Building");
+  await expect(stage(page)).toContainText("Memoriał");
   await expect(control("start")).toBeFocused();
   await tap(page, 1, 0);
-  await expect(page.locator("#hud")).toContainText("Memorial Building");
+  await expect(page.locator("#hud")).toContainText("Memoriał");
   await expect(page.locator("#hud")).not.toContainText(/poziom|5\s*\/\s*5/i);
   await expect(page.locator("#progress")).toHaveText(
     "0 / " + levels[4].blueprint.length,
   );
   await run(page, await missionCommands(page, levels[4]));
-  await congratulations(page, "Memorial Building");
+  await congratulations(page, "Memoriał");
   await expect(stage(page)).not.toContainText(
     /(?:wszystk\S*\s+)?(?:pięć|5)\s+(?:bud|obiekt)|miasto gotowe|wynik|punkt/i,
   );
   await expect(stage(page).locator(".completed-city")).toHaveCount(0);
   await tap(page, 1, 1);
-  await congratulations(page, "Memorial Building");
+  await congratulations(page, "Memoriał");
   await page.keyboard.press("Escape");
   await page.evaluate(() => window.testFrames(2));
-  await congratulations(page, "Memorial Building");
+  await congratulations(page, "Memoriał");
   await page.keyboard.press("Enter");
   await page.evaluate(() => window.testFrames(2));
   await expect(stage(page)).toHaveAttribute("data-screen", "home");
@@ -526,10 +520,10 @@ test("niestandardowy pad, ukrycie karty i przerwanie gry na drugim poziomie", as
   await tap(page, 1, 0);
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
   await run(page, await missionCommands(page, levels[0]));
-  await congratulations(page, "City Hall");
+  await congratulations(page, "Ratusz");
   await tap(page, 0, 0);
   await startNextMission(page, 1);
-  await expect(page.locator("#hud")).toContainText("Catholic Church");
+  await expect(page.locator("#hud")).toContainText("Kościół katolicki");
   await expect(page.locator("#progress")).toHaveText(
     "0 / " + levels[1].blueprint.length,
   );
@@ -559,12 +553,12 @@ test("niestandardowy pad, ukrycie karty i przerwanie gry na drugim poziomie", as
   await expect(stage(page)).toHaveAttribute("data-screen", "join");
   await tap(page, 0, 0);
   await expect(stage(page)).toHaveAttribute("data-screen", "play");
-  await expect(page.locator("#hud")).toContainText("City Hall");
+  await expect(page.locator("#hud")).toContainText("Ratusz");
   await expect(page.locator("#progress")).toHaveText(
     "0 / " + levels[0].blueprint.length,
   );
   await run(page, await missionCommands(page, levels[0]));
-  await congratulations(page, "City Hall");
+  await congratulations(page, "Ratusz");
   await tap(page, 1, 0);
   await expect(stage(page)).toHaveAttribute("data-screen", "home");
 });
@@ -615,5 +609,5 @@ test("wybiera spośród pięciu postaci i kończy misję przy wyłączonym drugi
     1,
   );
   await run(page, construction, 1);
-  await congratulations(page, level.name);
+  await congratulations(page, levelName(level, "pl"));
 });

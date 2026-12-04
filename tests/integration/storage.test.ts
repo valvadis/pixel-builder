@@ -49,10 +49,11 @@ const oldSix = (): [FormerKeys, FormerKeys] => {
   ];
 };
 
-it("tworzy niezależne domyślne preferencje i odtwarza dźwięk, deadzone, ekipę, medale i klawisze", () => {
+it("tworzy niezależne domyślne preferencje i odtwarza język, dźwięk, deadzone, ekipę, medale i klawisze", () => {
   const { store, writeCount } = storage();
   const settings = store.load();
   expect(settings).toEqual({
+    language: "pl",
     muted: false,
     music: true,
     deadzone: 0.25,
@@ -61,6 +62,7 @@ it("tworzy niezależne domyślne preferencje i odtwarza dźwięk, deadzone, ekip
     appearances: ["blue", "gold"],
     medals: {},
   });
+  settings.language = "en";
   settings.muted = true;
   expect(settings.music).toBe(true);
   settings.deadzone = 0.4;
@@ -98,6 +100,7 @@ it.each([oldFive, oldSix])(
     };
     expect(store.load()).toEqual(expected);
     expect(saved()).toEqual({
+      language: "pl",
       muted: true,
       music: false,
       deadzone: 0.3,
@@ -348,4 +351,10 @@ it("łączy dawne medale z najlepszym czasem i ignoruje gorsze lub błędne wyni
   expect(open().load().medals).toEqual({ "city-hall": 4399 });
   store.clearMedals(settings);
   expect(open().load().medals).toEqual({});
+});
+
+it("migruje nieznany język na polski i zachowuje pozostałe preferencje", () => {
+  const { store, saved } = storage({ language: "fr", music: false });
+  expect(store.load()).toMatchObject({ language: "pl", music: false });
+  expect(saved()).toMatchObject({ language: "pl", music: false });
 });

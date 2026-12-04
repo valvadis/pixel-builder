@@ -235,9 +235,9 @@ describe("klawiatura", () => {
   it("weryfikuje przydziały obu graczy, rezerwuje klawisze przeglądarki", () => {
     const bindings = defaultBindings();
     expect(validBindings(bindings)).toBe(true);
-    expect(assignKey(bindings, 0, "action", "KeyF")).toBeTruthy();
+    expect(assignKey(bindings, 0, "action", "KeyF")).toBe("taken");
     expect(assignKey(bindings, 0, "action", "KeyD")).toBeTruthy();
-    expect(assignKey(bindings, 0, "action", "Escape")).toBeTruthy();
+    expect(assignKey(bindings, 0, "action", "Escape")).toBe("unsupported");
     expect(assignKey(bindings, 0, "action", "F11")).toBeTruthy();
     expect(assignKey(bindings, 0, "action", "Enter")).toBeNull();
     expect(assignKey(bindings, 0, "action", "KeyQ")).toBeNull();
@@ -274,7 +274,7 @@ describe("klawiatura", () => {
     pad.hold(1);
     expect(hub.poll(0, "menu").back).toBe(false);
     expect(hub.capturing).toBe(false);
-    expect(result).toBe("Zmiana anulowana.");
+    expect(result).toBe("cancelled");
     pad.hold();
     hub.poll(1, "menu");
     pad.hold(1);
@@ -290,6 +290,6 @@ describe("klawiatura", () => {
     hub.capture(1, "action", (reason) => results.push(reason));
     hub.keyDown("Escape");
     expect(hub.poll(1, "menu").back).toBe(false);
-    expect(results).toEqual([null, "Zmiana anulowana."]);
+    expect(results).toEqual([null, "cancelled"]);
   });
 });

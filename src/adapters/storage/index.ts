@@ -3,6 +3,7 @@ import {
   APPEARANCES,
   type Appearance,
   type CrewAppearance,
+  type Language,
 } from "../../config";
 import {
   controls,
@@ -12,6 +13,7 @@ import {
 } from "../input";
 
 export interface Settings {
+  language: Language;
   muted: boolean;
   music: boolean;
   deadzone: number;
@@ -37,6 +39,7 @@ const storeKey = "pixel-builders/v1";
 const medalPrefix = "pixel-builders/medals/";
 const bindingsVersion = 2;
 export const defaultSettings = (): Settings => ({
+  language: "pl",
   muted: false,
   music: true,
   deadzone: 0.25,
@@ -145,6 +148,7 @@ function migrateMedals(
 function encode(settings: Settings): string {
   return JSON.stringify({
     bindingsVersion,
+    language: settings.language,
     muted: settings.muted,
     music: settings.music,
     deadzone: settings.deadzone,
@@ -167,6 +171,7 @@ export function createPreferencesStore(
         const raw = port.getItem(storeKey);
         const value = readRecord(raw);
         if (!value) return result;
+        if (value.language === "en") result.language = "en";
         if ("muted" in value && typeof value.muted === "boolean")
           result.muted = value.muted;
         // Keep older profiles that chose silence quiet after migration.

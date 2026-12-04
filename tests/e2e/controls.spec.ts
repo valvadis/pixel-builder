@@ -59,8 +59,8 @@ test("zmiana dźwięku i klawisza, odświeżenie oraz odrzucony pełny ekran", a
   await expect(button(page, "play")).toBeFocused();
   await chooseWithKeyboard(page, "settings");
   const choices = page.locator("#interface .choice");
-  await expect(choices).toHaveCount(7);
-  await expect(choices.locator("> svg")).toHaveCount(7);
+  await expect(choices).toHaveCount(8);
+  await expect(choices.locator("> svg")).toHaveCount(8);
   const mute = button(page, "mute");
   const original = await mute.locator("kbd").innerText();
   await chooseWithKeyboard(page, "mute");
@@ -386,7 +386,7 @@ test("pad przechodzi przez ustawienia, anuluje zmianę klawisza i obsługuje obi
   await expect(stage(page)).toHaveAttribute("data-screen", "home");
 });
 
-test("wybór poziomu klawiaturą zachowuje ostatnią zatwierdzoną budowę po anulowaniu", async ({
+test("Enter od razu wybiera planszę, a powrót z listy zachowuje dotychczasową", async ({
   page,
 }) => {
   await home(page);
@@ -394,44 +394,37 @@ test("wybór poziomu klawiaturą zachowuje ostatnią zatwierdzoną budowę po an
   await expect(button(page, "start")).toBeFocused();
   await chooseWithKeyboard(page, "levels");
   await expect(button(page, "level-0")).toBeFocused();
-  const outline = await button(page, "level-0").evaluate(
+  const idleBorder = await button(page, "level-2").evaluate(
     (row) => getComputedStyle(row).borderColor,
   );
   await expect(button(page, "level-0").locator("svg")).toHaveCount(0);
   await page.keyboard.press("ArrowDown");
   await expect(button(page, "level-1")).toBeFocused();
-  await expect(button(page, "level-0")).toHaveCSS("border-color", outline);
-  await expect(button(page, "level-1")).not.toHaveCSS("border-color", outline);
-  await page.keyboard.press("Enter");
-  await expect(button(page, "level-1")).toHaveAttribute("aria-pressed", "true");
-  await expect(button(page, "level-1")).toHaveCSS("border-color", outline);
-  await expect(button(page, "select-level")).toBeFocused();
+  await expect(button(page, "level-0")).toHaveCSS("border-color", idleBorder);
+  await expect(button(page, "level-1")).not.toHaveCSS(
+    "border-color",
+    idleBorder,
+  );
   await page.keyboard.press("Enter");
   await expect(stage(page)).toHaveAttribute("data-screen", "join");
   await expect(button(page, "start")).toBeFocused();
-  await expect(stage(page)).toContainText("Catholic Church");
+  await expect(stage(page)).toContainText("Kościół katolicki");
 
-  // Verify both forms of cancellation after a change to an already confirmed choice.
   for (const cancelWithButton of [false, true]) {
     await chooseWithKeyboard(page, "levels");
-    await expect(button(page, "level-1")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await chooseWithKeyboard(page, "level-3");
-    await expect(button(page, "level-3")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(button(page, "level-1")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(button(page, "level-2")).toBeFocused();
+    await expect(button(page, "level-1")).toHaveCSS("border-color", idleBorder);
     if (cancelWithButton) await chooseWithKeyboard(page, "back");
     else await page.keyboard.press("Escape");
     await expect(stage(page)).toHaveAttribute("data-screen", "join");
     await expect(button(page, "levels")).toBeFocused();
-    await expect(stage(page)).toContainText("Catholic Church");
-    await expect(stage(page)).not.toContainText("History Museum");
+    await expect(stage(page)).toContainText("Kościół katolicki");
+    await expect(stage(page)).not.toContainText("Centrum handlowe");
   }
   await chooseWithKeyboard(page, "start");
-  await expect(page.locator("#hud")).toContainText("Catholic Church");
+  await expect(page.locator("#hud")).toContainText("Kościół katolicki");
   await expect(page.locator("#progress")).toHaveText(
     "0 / " + levels[1].blueprint.length,
   );
@@ -455,9 +448,8 @@ test("wybór poziomu klawiaturą zachowuje ostatnią zatwierdzoną budowę po an
   await chooseWithKeyboard(page, "play");
   await chooseWithKeyboard(page, "levels");
   await chooseWithKeyboard(page, "level-1");
-  await chooseWithKeyboard(page, "select-level");
   await chooseWithKeyboard(page, "start");
-  await expect(page.locator("#hud")).toContainText("Catholic Church");
+  await expect(page.locator("#hud")).toContainText("Kościół katolicki");
   await expect(page.locator("#progress")).toHaveText(
     "0 / " + levels[1].blueprint.length,
   );

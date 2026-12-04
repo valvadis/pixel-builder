@@ -1,5 +1,14 @@
 # Historia zmian
 
+## Wybór planszy
+
+- Enter lub A wybiera podświetloną planszę od razu. Ekran ekipy pokazuje nową nazwę, a lista plansz wskazuje tylko bieżący fokus.
+
+## Język gry i układ instrukcji
+
+- Dodano pełny interfejs po polsku i angielsku, w tym instrukcję, nazwy plansz oraz komunikaty dla czytników ekranu. Gra pamięta język wybrany w ustawieniach.
+- Pięć stron instrukcji ma wspólne wymiary i stałą pozycję nawigacji. Usunięto podpowiedzi pod nawigacją i ukryto nieaktywne strzałki.
+
 ## Instrukcja w menu
 
 - Dodano pięć stron z zasadami gry, aktualnym sterowaniem, przeszkodami i miniaturami budowli.

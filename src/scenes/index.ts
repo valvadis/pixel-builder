@@ -181,7 +181,6 @@ export function createGame(
         game.canvas.style.width = "100%";
         game.canvas.style.height = "100%";
         game.canvas.style.imageRendering = "pixelated";
-        game.canvas.setAttribute("aria-label", "Pixel Builders — plac budowy");
       },
     },
   });

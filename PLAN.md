@@ -30,7 +30,7 @@ Podstawą odbioru jest SPEC.md v2.0 z uściśleniami zapisanymi na początku dok
 - Tablica PLAN przy lewym magazynie odsłania obrys na sześć sekund gry. Wszystkie zamontowane cegły wyglądają jednakowo i każdą można odzyskać pustymi rękami. Ewakuacja wymaga dokładnego odwzorowania budowli oraz obecności obu graczy na lądowisku.
 - HUD pokazuje wybrany poziom i liczbę cegieł na murze. Zegar zapisuje czas od startu do wejścia na lądowisko. Gra działa bez punktacji i limitu czasu. Przeglądarka zachowuje ustawienia sterowania, muzyki i efektów.
 - Menu zawiera „Graj”, „Ustawienia” i „Instrukcja”. Instrukcja ma osobne strony z celem gry, sterowaniem, budową, przeszkodami i planszami.
-- Z ekranu ekipy można wybrać dowolną z pięciu niezależnych misji. Zielony ✓ zatwierdza wybór, a czerwony × go anuluje. Wybrany wiersz wyróżnia obramowanie. Medalowi towarzyszy najlepszy czas.
+- Z ekranu ekipy można wybrać dowolną z pięciu niezależnych misji. Enter lub A wybiera podświetloną planszę i wraca do ekipy. Czerwony × wraca do ekipy z dotychczasową planszą. Medalowi towarzyszy najlepszy czas.
 - Test integracyjny wykonuje pomyłkę, odzyskanie cegły, pełną budowę i wspólną ewakuację na każdej z pięciu plansz. Bieżące wyniki testów automatycznych i status prób sprzętowych zawiera [TESTING.md](TESTING.md).
 
 ## Przerwanie gry i HUD
@@ -64,3 +64,10 @@ Po wejściu wszystkich aktywnych budowniczych na czynne lądowisko rozpoczyna si
 1. Oprzeć dwuminutowy cykl tła na krokach symulacji i zachować kontrast pierwszego planu.
 2. Dodać parę ptaków odpoczywających przy końcach kolejnych podestów i reagujących na budowniczych na tym samym piętrze.
 3. Sprawdzić świt, zmierzch, zatrzymanie cyklu na pauzie oraz lądowanie i odlot ptaków w obu przeglądarkach.
+
+## Wersje językowe i układ instrukcji
+
+1. Przetłumaczyć interfejs, komunikaty i instrukcję. Tłumaczyć nazwy budowli po stałych identyfikatorach.
+2. Dodać wybór języka do ustawień gry i zachować go z resztą preferencji. Starsze profile zaczynają po polsku.
+3. Utrzymać rozmiary stron i pozycje nawigacji instrukcji. Pominąć nieaktywne strzałki oraz podpowiedzi pod nawigacją.
+4. Sprawdzić zapamiętanie języka, oba sposoby nawigacji, układ każdej strony oraz budowę i zapis medalu w obu językach.
