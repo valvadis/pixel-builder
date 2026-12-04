@@ -54,10 +54,8 @@ it("Vite tworzy samodzielny katalog statyczny; ścieżki działają w / i /gry/b
       ".svg",
       ".png",
       ".ico",
-      ".wav",
       ".woff2",
       ".webp",
-      ".ogg",
     ]);
     expect(
       entries.filter(

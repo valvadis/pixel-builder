@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`dźwięk > zapamiętuje odciski wszystkich dźwięków 1`] = `
+{
+  "build": "a5ed61ea2f7531a0",
+  "complete": "95bbdd2951a44d47",
+  "evacuating": "1aebcab63eb7fa71",
+  "hurt": "024200ef7d771af6",
+  "ladder-shove": "890b5c80f07c40b1",
+  "lightning": "adf74dfc51f9a31a",
+  "music": "27c28921b31e4442",
+  "pallet-down": "fdb48b7f94d468a5",
+  "pallet-warning": "570e6b79b7127d73",
+  "pass": "afd146fa533a6c82",
+  "pickup": "a2972931e2a6ce9c",
+  "prank-warning": "346586dac5aa18e9",
+  "ready": "29b789f514d1ca8d",
+  "return": "c9688e20b284df3d",
+  "storm-warning": "ad116e62d8426df2",
+}
+`;

@@ -5,7 +5,7 @@ import {
   SiteAnimation,
   titlePanorama,
 } from "../adapters/art";
-import { createAudio, loadAudio } from "../adapters/audio";
+import { createAudio, type Audio } from "../adapters/audio";
 import {
   nightBlend,
   type GameEvent,
@@ -31,7 +31,7 @@ export function createGame(
 ): Phaser.Game {
   let view: FrameView | undefined;
   class Boot extends Phaser.Scene {
-    private playAudio!: ReturnType<typeof createAudio>;
+    private audio!: Audio;
 
     constructor() {
       super("Boot");
@@ -43,11 +43,11 @@ export function createGame(
           bindInput(this.input.keyboard),
         );
     }
-    preload() {
-      loadAudio(this);
-    }
     create() {
-      this.playAudio = createAudio(this);
+      this.audio = createAudio();
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+        this.audio.dispose(),
+      );
       // All three canvases stay ready. Switching visibility never consumes an input frame.
       this.scene.launch("Menu");
       this.scene.launch("Game");
@@ -60,7 +60,7 @@ export function createGame(
       this.scene.setVisible(view.screen === "menu", "Menu");
       this.scene.setVisible(view.screen === "game", "Game");
       this.scene.setVisible(view.screen === "results", "Results");
-      this.playAudio(view.events, view.muted, view.music);
+      this.audio.update(view.events, view.muted, view.music);
     }
   }
 
@@ -172,6 +172,7 @@ export function createGame(
     antialias: false,
     roundPixels: true,
     banner: false,
+    audio: { noAudio: true },
     fps: { target: 60, smoothStep: false },
     input: { keyboard: true, mouse: false, touch: false, gamepad: false },
     scale: { mode: Phaser.Scale.NONE },

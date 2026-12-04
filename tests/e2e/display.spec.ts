@@ -210,14 +210,14 @@ for (const path of ["./", "./gry/pixel-builders/"]) {
     await expect(page.locator("#stage")).toHaveAttribute("data-screen", "join");
     await chooseWithKeyboard(page, "start");
     await expect(page.locator("#hud")).toContainText("Ratusz");
-    // Boot loads all art and sound before gameplay; keyboard and audio remain local.
+    // Art is bundled and every sound is computed in the browser, so nothing else is fetched.
     await context.setOffline(true);
     await page.keyboard.press("Enter");
     await expectHands(page, 1, true);
     await page.keyboard.press("Escape");
     await expect(page.locator('[data-id="resume"]')).toBeVisible();
     expect(requests.some((p) => p.endsWith(".js"))).toBe(true);
-    expect(requests.some((p) => p.endsWith(".wav"))).toBe(true);
+    expect(requests.filter((p) => /\.(wav|ogg|mp3|m4a)$/.test(p))).toEqual([]);
     expect(errors).toEqual([]);
   });
 }

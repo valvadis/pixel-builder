@@ -4,7 +4,7 @@ import type { GameEvent } from "../../domain";
  * downloaded. Samples keep the 16-bit steps of the recordings they replace. */
 export interface Clip {
   readonly rate: number;
-  readonly samples: Float32Array;
+  readonly samples: Float32Array<ArrayBuffer>;
 }
 export type EffectName = Exclude<GameEvent["type"], "recover" | "brick-theft">;
 type Note = readonly [frequency: number, seconds: number];
@@ -94,7 +94,7 @@ function round(value: number): number {
   return floor % 2 ? floor + 1 : floor;
 }
 
-function chime(notes: readonly Note[]): Float32Array {
+function chime(notes: readonly Note[]): Float32Array<ArrayBuffer> {
   const counts = notes.map(([, seconds]) => round(seconds * RATE));
   const samples = new Float32Array(counts.reduce((sum, n) => sum + n, 0));
   let at = 0;
@@ -154,7 +154,7 @@ function noise(seed: number): () => number {
 }
 
 // A distant roll warns the crew. The strike adds a short crack over the decay.
-function thunder(seconds: number, strike: boolean): Float32Array {
+function thunder(seconds: number, strike: boolean): Float32Array<ArrayBuffer> {
   const samples = new Float32Array(round(seconds * RATE));
   const random = noise(938);
   let rumble = 0;

@@ -5,7 +5,7 @@ import { boot, chooseWithKeyboard, stage } from "./game";
 type Playback = {
   effect: "music" | "pickup";
   action: "start" | "stop";
-  queued: boolean;
+  loop: boolean;
 };
 
 declare global {
@@ -22,11 +22,7 @@ test("muzyka zapętla się, zapisuje i działa niezależnie od efektów", async 
     window.testPlayback = [];
     const sources = AudioBufferSourceNode.prototype;
     const { start, stop } = sources;
-    function observe(
-      node: AudioBufferSourceNode,
-      action: Playback["action"],
-      when = 0,
-    ) {
+    function observe(node: AudioBufferSourceNode, action: Playback["action"]) {
       const duration = node.buffer?.duration ?? 0;
       const effect =
         duration === 20
@@ -38,11 +34,11 @@ test("muzyka zapętla się, zapisuje i działa niezależnie od efektów", async 
         window.testPlayback.push({
           effect,
           action,
-          queued: when - node.context.currentTime > 18,
+          loop: node.loop,
         });
     }
     sources.start = function (...args) {
-      observe(this, "start", args[0]);
+      observe(this, "start");
       return start.apply(this, args);
     };
     sources.stop = function (...args) {
@@ -62,7 +58,7 @@ test("muzyka zapętla się, zapisuje i działa niezależnie od efektów", async 
   await load();
   await expect
     .poll(async () => {
-      await frames(1);
+      await frames(30);
       return log();
     })
     .toEqual(
@@ -70,15 +66,15 @@ test("muzyka zapętla się, zapisuje i działa niezależnie od efektów", async 
         expect.objectContaining({
           effect: "music",
           action: "start",
-          queued: true,
-        }),
-        expect.objectContaining({
-          effect: "music",
-          action: "start",
-          queued: false,
+          loop: true,
         }),
       ]),
     );
+  expect(
+    (await log()).filter(
+      (entry) => entry.effect === "music" && entry.action === "start",
+    ),
+  ).toHaveLength(1);
   const musicStarts = await log();
   await chooseWithKeyboard(page, "mute");
   const visit = async () => {
