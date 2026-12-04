@@ -106,7 +106,7 @@ tests/{unit,integration,architecture,e2e}/
 - Stan sesji jest jedynym zrodlem prawdy; render odczytuje snapshot i nie mutuje domeny. Wejscie przeklada sie na komendy gracza. Zdarzenia domenowe uruchamiaja audio/UI. Zapis rekordow przez port storage.
 - Staly krok symulacji 1/60 s, akumulator czasu, ograniczenie nadrabiania do 5 tickow na klatke; po pauzie wyzeruj akumulator. Ruch i zegar liczone w tickach. Testowalne funkcje bez realnego czasu. Renderowanie niezalezne od symulacji.
 - Typy: PlayerId, PlayerState, LevelDefinition, BuildSlot, InputCommand, GameState, GameEvent. Stan sesji: menu/playing/paused/levelComplete/gameComplete. Nie dopuszczaj nielegalnych przejsc.
-- Walidacja JSON w runtime, czytelne bledy. Brak any bez udokumentowanego uzasadnienia. Nie tworz ogolnego silnika ani ECS na zapas.
+- Walidacja struktury JSON w runtime, czytelne bledy. Dowod osiagalnosci (przeszukanie grafu ruchu na tej samej fizyce) wykonuje wtyczka Vite przy kazdym `npm run build` oraz testy; menu nie przeszukuje grafu. Brak any bez udokumentowanego uzasadnienia. Nie tworz ogolnego silnika ani ECS na zapas.
 
 ## 8. Testy — obowiazkowe
 ### Jednostkowe (Vitest)

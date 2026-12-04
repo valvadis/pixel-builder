@@ -1,2 +1,7 @@
 import { defineConfig } from "vite";
-export default defineConfig({ base: "./" });
+import { proveLevels } from "./tools/prove-levels";
+export default defineConfig({
+  base: "./",
+  plugins: [proveLevels()],
+  build: { modulePreload: { polyfill: false } },
+});

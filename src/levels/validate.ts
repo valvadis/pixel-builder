@@ -182,7 +182,8 @@ function construction(
   return { slots, blueprint, holes };
 }
 
-export function validateLevel(value: unknown): LevelDefinition {
+/** Structural checks: cheap enough to run on every start of the game. */
+export function parseLevel(value: unknown): LevelDefinition {
   const data = object(value);
   const ground = platform(data.ground);
   const platforms = list(data.platforms, "platformy").map(platform);
@@ -247,6 +248,15 @@ export function validateLevel(value: unknown): LevelDefinition {
     )
   )
     fail("brak platformy ewakuacji");
+  return level;
+}
+
+/** Proof by searching the movement graph; it runs at build time and in tests. */
+export function proveReachable(level: LevelDefinition): LevelDefinition {
+  const surfaces = [level.ground, ...level.platforms];
+  const stands = (p: Point) =>
+    surfaces.some((s) => s.left <= p.x && p.x <= s.right && p.y === s.y);
+  const zone = level.evacuation;
   for (const spawn of level.spawns) {
     const reachable = reachablePoints(level, spawn);
     if (!reachable.some((p) => atPlanStation(p, level)))
@@ -276,4 +286,8 @@ export function validateLevel(value: unknown): LevelDefinition {
     }
   }
   return level;
+}
+
+export function validateLevel(value: unknown): LevelDefinition {
+  return proveReachable(parseLevel(value));
 }

@@ -11,7 +11,13 @@ import {
   spawnPlayer,
   type PlayerState,
 } from "../../src/domain";
-import { levels, reachablePoints, validateLevel } from "../../src/levels";
+import {
+  levels,
+  parseLevel,
+  proveReachable,
+  reachablePoints,
+  validateLevel,
+} from "../../src/levels";
 import cityHall from "../../src/levels/city-hall.json" with { type: "json" };
 
 const first = cityHall;
@@ -240,6 +246,15 @@ describe("walidacja schematu i topologii poziomów", () => {
     { ...first, ladder: { ...first.ladder, bottom: first.ladder.bottom - 16 } },
   ])("rejects invalid level %# with a readable error", (value) => {
     expect(() => validateLevel(value)).toThrow(/Niepoprawna plansza/);
+  });
+  it("splits the cheap structural parse from the graph proof", () => {
+    expect(parseLevel(first)).toEqual(levels[0]);
+    for (const level of levels) expect(proveReachable(level)).toBe(level);
+    const cutOff = {
+      ...levels[0],
+      ladder: { ...levels[0].ladder, bottom: levels[0].ladder.bottom - 16 },
+    };
+    expect(() => proveReachable(cutOff)).toThrow(/nieosiągaln/);
   });
   it("provides a full rectangular grid exactly two bricks high across every floor", () => {
     for (const level of levels) {

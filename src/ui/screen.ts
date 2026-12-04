@@ -7,6 +7,7 @@ import { medalIcon } from "./medals";
 import { formatDuration } from "./duration";
 import { manualHTML } from "./manual";
 import { levelName, messages } from "./messages";
+import title from "./title.png";
 
 export type Screen =
   | "home"
@@ -54,7 +55,7 @@ export function screenHTML(o: Options): string {
   const pad = hub.lastDevice === "pad";
   switch (screen) {
     case "home":
-      return `<div class="titleblock"><h1><img alt="Pixel Builders" src="./title.png"></h1></div>
+      return `<div class="titleblock"><h1><img alt="Pixel Builders" src="${title}"></h1></div>
  <nav class="homemenu">${btn("play", text.play, "play", pad ? "A" : "ENTER")}${btn("settings", text.settings, "gear")}${btn("manual", text.instructions, "brick")}</nav>`;
     case "manual":
       return manualHTML(o.manualPage, hub.bindings, o.levels, language);
